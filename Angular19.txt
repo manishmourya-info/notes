@@ -1,0 +1,1434 @@
+Why Angular UI ?
+
+Angular is chosen for UI development because it provides a complete, scalable, and secure framework with strong typing, built-in tooling, and high performance—making it ideal for enterprise-grade applications.
+
+
+What are lifecycle hooks?
+
+Lifecycle hooks are Angular methods that allow developers to execute code at specific points during a component’s creation, update, and destruction.
+
+Component Created
+	  │
+	  ▼
+constructor() // Runs when the component is created, Used for dependency injection only, ❌ Avoid logic, API calls, or DOM access
+	  │
+	  ▼
+ngOnChanges()  // Runs when an @Input() value changes, Receives SimpleChanges object, Used to react to input data changes
+	  │
+	  ▼
+ngOnInit()	// Runs once after the first ngOnChanges, Used for initialization logic, Best place for API calls
+	  │
+	  ▼
+ngDoCheck() // Runs on every change detection cycle, Used for custom change detection, ⚠ Can impact performance
+	  │
+	  ▼
+ngAfterContentInit() // Runs once after projected content (ng-content) is initialized, Used to access content children
+	  │
+	  ▼
+ngAfterContentChecked()  // Runs after every check of projected content, Used to react to content changes, ⚠ Runs frequently 
+	  │
+	  ▼
+ngAfterViewInit()	// Runs once after component and child views are initialized, Best place for DOM access and @ViewChild
+	  │
+	  ▼
+ngAfterViewChecked() // Runs after every view check, Used for post-render logic, ⚠ Avoid heavy logic
+	  │
+	  ▼
+Component Destroyed 
+	  │
+	  ▼
+ngOnDestroy()	// Runs just before the component is destroyed, Used for cleanup(Unsubscribe, Clear timers, Remove listeners)
+
+
+
+
+What is standalone component?
+
+Introduced in Angular 14 and now the default approach (Angular 16–19)
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  imports: [CommonModule],
+  template: `<h1>Hello Standalone</h1>`
+})
+export class DemoComponent {}
+
+A standalone component is an Angular component that can be used independently without being declared in an NgModule, simplifying application structure and dependency management.
+
+
+
+What is zone less change detection?
+
+Zoneless change detection in Angular is a modern approach where Angular no longer relies on Zone.js to know when to update the UI.
+
+🛠️ Enabling Zoneless Change Detection
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideExperimentalZonelessChangeDetection()
+  ]
+});
+
+
+What is defer view?
+
+A defer view allows Angular to:
+	Lazy-load template blocks
+	Reduce initial bundle size
+	Improve first load performance
+	
+	🧩 Basic Syntax
+	@defer {
+		<app-heavy-component />
+	}
+	
+	On viewport (most common)	// Loads when it enters the screen.
+	@defer (on viewport) {
+		<app-heavy-component />
+	}
+	
+	On interaction	//	Loads on click, focus, hover.
+	@defer (on interaction) {
+		<app-heavy-component />
+	}
+	
+	On idle	// Loads when the browser is idle.
+	@defer (on idle) {
+		<app-heavy-component />
+	}
+	
+	On condition
+	@defer (when isLoggedIn) {
+		<user-dashboard />
+	}
+
+
+What is built in control flow template?
+Built-in control flow templates are Angular’s native template syntax that control rendering using block statements like @if, @for, and @switch, improving readability and performance.
+
+They were introduced in Angular 17 and are standard in Angular 17–19.
+
+@if (Replaces *ngIf)
+	@if (isLoggedIn) {
+	  <p>Welcome back!</p>
+	} @else {
+	  <p>Please login</p>
+	}
+
+@for (Replaces *ngFor)
+	@for (item of items; track item.id) {
+		<li>{{ item.name }}</li>
+	}
+	
+@switch (Replaces *ngSwitch)
+	@switch (status) {
+	  @case ('loading') {
+		<p>Loading...</p>
+	  }
+	  @case ('success') {
+		<p>Success!</p>
+	  }
+	  @default {
+		<p>Error</p>
+	  }
+	}
+
+@defer (Lazy UI rendering)
+
+	@defer (on viewport) {
+	  <app-heavy />
+	}
+
+	
+What is resource API?
+The Resource API is an Angular feature that provides a reactive, signal-based way to fetch and manage asynchronous data with built-in loading, error handling, and caching.
+
+Example:
+
+import { Component, signal } from '@angular/core';
+import { resource } from '@angular/core';
+
+@Component({
+  selector: 'app-users',
+  standalone: true,
+  template: `
+    @if (users.loading()) {
+      <p>Loading...</p>
+    }
+    @else if (users.error()) {
+      <p>Error loading users</p>
+    }
+    @else {
+      <ul>
+        @for (user of users.value(); track user.id) {
+          <li>{{ user.name }}</li>
+        }
+      </ul>
+    }
+ `
+})
+export class UsersComponent {
+
+  users = resource({
+    loader: async () => {
+      const res = await fetch('https://api.example.com/users');
+      return res.json();
+    }
+  });
+}
+
+
+
+What is Service?
+A service in Angular is a class used to encapsulate reusable business logic or data access, and it is injected into components using dependency injection.
+
+Example:
+
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UserService {
+  getUsers() {
+    return ['Alice', 'Bob', 'Charlie'];
+  }
+}
+
+
+
+What is standalone template?
+A standalone template is the template of a standalone Angular component that can use directives, pipes, and components by importing them directly, without relying on an NgModule.
+
+Example:
+
+@Component({
+  selector: 'app-hello',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    @if (isLoggedIn) {
+      <p>Welcome!</p>
+    }
+  `
+})
+export class HelloComponent {
+  isLoggedIn = true;
+}
+
+
+
+What is the use of app.config?
+app.config.ts is used to configure global providers and application settings in a standalone Angular application during bootstrap.
+
+Global providers			// provideAnimations()
+Router configuration		// provideRouter(routes)
+HTTP configuration			// provideHttpClient() or provideHttpClient(withInterceptors([authInterceptor]))
+Change detection strategy	// provideExperimentalZonelessChangeDetection()
+App-level features			//
+
+
+Example:
+
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter([]),
+    provideHttpClient()
+  ]
+};
+
+
+
+How to use httpClient in standalone template?
+In a standalone Angular app, HttpClient is enabled via providers, not NgModule.
+
+Option A: Using app.config.ts (Recommended)
+
+// app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideHttpClient()
+  ]
+};
+
+// main.ts
+bootstrapApplication(AppComponent, appConfig);
+
+
+Option B: Provide in Component (Scoped)
+
+@Component({
+  standalone: true,
+  providers: [provideHttpClient()]
+})
+
+
+How to use HttpClient & Async Pipe together
+
+Component
+users$ = this.http.get<any[]>('https://api.example.com/users');
+
+Template
+<ul>
+  @for (user of users$ | async; track user.id) {
+    <li>{{ user.name }}</li>
+  }
+</ul>
+
+
+What is angular forms?
+Angular Forms provide mechanisms to capture user input, track form state, and validate data in a structured and maintainable way.
+
+Template-Driven Forms
+
+Example:
+
+<form #f="ngForm">
+  <input name="email" ngModel required />
+</form>
+
+Reactive Forms (Recommended)
+form = new FormGroup({
+  email: new FormControl('', Validators.required)
+});
+
+<input formControlName="email" />
+
+
+When can we choose template driven form?
+
+	Template-Driven vs Reactive (Quick Decision)
+	| Requirement      | Choose          |
+	| ---------------- | --------------- |
+	| Simple form      | Template-Driven |
+	| Complex logic    | Reactive        |
+	| Dynamic controls | Reactive        |
+	| Easy testing     | Reactive        |
+	| Small app        | Template-Driven |
+
+
+
+What are the key elements in Reactive form?
+	
+	📌 Key Elements of Reactive Forms
+	
+	FormControl	// Represents one form input, Tracks value & validation state
+	email = new FormControl('', Validators.required);
+	
+	FormGroup	// Groups multiple FormControls into one form, Represents a complete form model
+	form = new FormGroup({
+				email: new FormControl(''),
+				password: new FormControl('')
+			});
+
+	
+	FormArray	//Manages a dynamic list of controls, Useful when inputs are added/removed at runtime
+	skills = new FormArray([
+			  new FormControl('Angular'),
+			  new FormControl('React')
+			]);
+			
+	Validators	// Define validation rules,	Can be sync or async
+				Validators.required
+				Validators.minLength(5)
+				
+	
+	FormBuilder	// Helper service to reduce boilerplate, Cleaner syntax
+				form = this.fb.group({
+							email: ['', Validators.required]
+					   });
+					   
+	Form States
+	| State                 | Meaning            |
+	| --------------------- | ------------------ |
+	| `value`               | Current form value |
+	| `valid / invalid`     | Validation status  |
+	| `dirty / pristine`    | Changed or not     |
+	| `touched / untouched` | Focused or not     |
+	| `errors`              | Validation errors  |
+	
+
+What is form builder?
+FormBuilder is an Angular service that simplifies the creation of Reactive Forms by providing helper methods to build FormGroups, FormControls, and FormArrays with less boilerplate.
+
+Example:
+
+Without FormBuilder:
+
+import { FormGroup, FormControl, Validators } from '@angular/forms';
+
+form = new FormGroup({
+  email: new FormControl('', Validators.required),
+  password: new FormControl('', Validators.required)
+});
+
+
+With FormBuilder:
+
+import { FormBuilder, Validators } from '@angular/forms';
+
+constructor(private fb: FormBuilder) {}
+
+form = this.fb.group({
+  email: ['', Validators.required],
+  password: ['', Validators.required]
+});
+
+
+Example :
+
+# Component Code
+
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-profile',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  templateUrl: './profile.component.html'
+})
+export class ProfileComponent {
+
+  profileForm: FormGroup;
+
+  constructor(private fb: FormBuilder) {
+    this.profileForm = this.fb.group({
+      user: this.fb.group({
+        name: ['', Validators.required],
+        email: ['', [Validators.required, Validators.email]]
+      }),
+      skills: this.fb.array([
+        this.createSkill()
+      ])
+    });
+  }
+
+  // Create a FormControl for skill
+  createSkill() {
+    return this.fb.control('', Validators.required);
+  }
+
+  // Getter for skills FormArray
+  get skills(): FormArray {
+    return this.profileForm.get('skills') as FormArray;
+  }
+
+  addSkill() {
+    this.skills.push(this.createSkill());
+  }
+
+  removeSkill(index: number) {
+    this.skills.removeAt(index);
+  }
+
+  submit() {
+    console.log(this.profileForm.value);
+  }
+}
+
+📌 Template Code
+
+<form [formGroup]="profileForm" (ngSubmit)="submit()">
+
+  <!-- Nested FormGroup -->
+  <div formGroupName="user">
+    <input formControlName="name" placeholder="Name" />
+    <input formControlName="email" placeholder="Email" />
+  </div>
+
+  <!-- FormArray -->
+  <div formArrayName="skills">
+    @for (skill of skills.controls; track $index) {
+      <div>
+        <input [formControlName]="$index" placeholder="Skill" />
+        <button type="button" (click)="removeSkill($index)">Remove</button>
+      </div>
+    }
+  </div>
+
+  <button type="button" (click)="addSkill()">Add Skill</button>
+  <button type="submit">Submit</button>
+
+</form>
+
+
+How to use multiple validators in form control?
+You can use multiple validators on a FormControl by passing them as an array (for synchronous validators) and optionally another array for async validators.
+
+Using Multiple Validators (Most Common)	//	✔ Validators are executed in order, ✔ All must pass for control to be valid
+
+import { FormControl, Validators } from '@angular/forms';
+
+email = new FormControl('', [
+  Validators.required,
+  Validators.email,
+  Validators.minLength(5)
+]);
+
+
+Using FormBuilder with Multiple Validators
+
+this.form = this.fb.group({
+  password: ['', [
+    Validators.required,
+    Validators.minLength(8),
+    Validators.pattern(/[A-Z]/)
+  ]]
+});
+
+
+Sync + Async Validators Together	//	✔ Third parameter = async validators
+
+username = new FormControl(
+  '',
+  [Validators.required, Validators.minLength(4)],
+  [this.usernameExistsValidator]
+);
+
+
+
+What is angular signal?
+An Angular signal is a reactive value that automatically notifies Angular when it changes, enabling efficient and predictable UI updates without subscriptions.
+
+🧩 Basic Signal Example
+
+Component:
+import { signal } from '@angular/core';
+
+count = signal(0);
+
+increment() {
+  this.count.update(v => v + 1);
+}
+
+Template:
+<p>Count: {{ count() }}</p>
+<button (click)="increment()">+</button>
+
+
+🔑 Core Signal Methods
+| Method          | Purpose                   |
+| --------------- | ------------------------- |
+| `signal(value)` | Create signal             |
+| `set(value)`    | Set new value             |
+| `update(fn)`    | Update based on old value |
+| `computed(fn)`  | Derived signal            |
+| `effect(fn)`    | Run side effects          |
+
+
+⚡ Computed Signal Example
+price = signal(100);
+tax = signal(10);
+
+total = computed(() => this.price() + this.tax());
+
+
+🔔 Effect Example	//	Runs automatically when dependencies change.
+effect(() => {
+  console.log('Count changed:', this.count());
+});
+
+
+What is computed function?
+computed() creates a derived, read-only signal whose value is automatically recalculated whenever its dependent signals change.
+
+🧩 Basic Example
+import { signal, computed } from '@angular/core';
+
+price = signal(100);
+quantity = signal(2);
+
+total = computed(() => this.price() * this.quantity());
+
+
+Template
+<p>Total: {{ total() }}</p>
+
+
+firstName = signal('John');
+lastName = signal('Doe');
+
+fullName = computed(() =>
+  `${this.firstName()} ${this.lastName()}`
+);
+
+What is Linked signal?
+A linked signal is a writable signal that derives its value from another signal but can be independently updated when needed.
+
+🧩 Basic Example
+import { signal, linkedSignal } from '@angular/core';
+
+parentCount = signal(10);
+
+childCount = linkedSignal(() => this.parentCount());
+
+Behavior:
+	childCount() starts with 10
+	If parentCount changes → childCount updates
+	If you manually set childCount → it diverges
+
+✍️ Overriding a Linked Signal
+this.childCount.set(50);
+
+Now:
+childCount() → 50
+parentCount() → still 10
+
+When Source Changes Again
+	this.parentCount.set(20);
+	childCount() updates back to 20
+
+
+Diff between Linked and Computed signal?
+
+Linked Signal vs Computed (Interview Favorite)
+| Linked Signal     | Computed Signal  |
+| ----------------- | ---------------- |
+| Writable          | Read-only        |
+| Can be overridden | Cannot be set    |
+| Derived + mutable | Pure derived     |
+| Flexible state    | Calculated state |
+
+
+
+What is effect function in signal?
+effect() is used to run side-effect logic in response to signal changes, such as logging, API calls, or syncing external state.
+
+🧩 Basic Example	//	Runs once initially, Runs again whenever count changes
+
+import { signal, effect } from '@angular/core';
+
+count = signal(0);
+
+effect(() => {
+  console.log('Count changed:', this.count());
+});
+
+⚡ Real-World Example
+Sync signal to localStorage
+effect(() => {
+  localStorage.setItem('count', this.count().toString());
+});
+
+
+What is property binding?
+Property binding allows Angular to set values of DOM element properties or directive inputs dynamically from the component class.
+
+Component:
+isDisabled = true;
+imageUrl = 'logo.png';
+
+
+Template:
+<button [disabled]="isDisabled">Save</button>
+<img [src]="imageUrl" />
+
+🔄 How It Works
+Angular evaluates the expression inside []
+Sets the DOM property, not the HTML attribute
+Updates happen during change detection
+
+🧩 Binding to Directive / Component Inputs
+<app-child [title]="pageTitle"></app-child>
+@Input() title!: string;
+
+⚡ Property Binding with Signals
+isVisible = signal(true);
+<div [hidden]="!isVisible()"></div>
+
+
+What is two-way binding?
+	It combines:
+	Property binding → component ➜ view
+	Event binding → view ➜ component
+	
+	Angular represents it using the banana-in-a-box syntax:
+	👉 [( )]
+
+	🧩 Most Common Example (ngModel)
+		name = 'Angular';
+		<input [(ngModel)]="name" />
+		<p>{{ name }}</p>
+		
+	🔄 How It Works Internally
+	<input [value]="name" (input)="name = $event.target.value" />
+
+
+What is interpolation?
+Interpolation is a one-way data binding technique used to display component data in the template using {{ }} syntax.
+
+Example:
+
+username = 'Angular';
+age = 10;
+
+<p>Hello {{ username }}</p>
+<p>Age: {{ age }}</p>
+
+
+What is pipes?
+Pipes are used in Angular templates to transform and format data before displaying it to the user.
+
+🧩 Built-in Pipe Example
+<p>{{ today | date:'shortDate' }}</p>
+<p>{{ price | currency:'USD' }}</p>
+<p>{{ name | uppercase }}</p>
+
+
+🔑 Common Built-in Pipes
+| Pipe        | Purpose                     |
+| ----------- | --------------------------- |
+| `date`      | Format dates                |
+| `currency`  | Format money                |
+| `uppercase` | Convert text                |
+| `lowercase` | Convert text                |
+| `percent`   | Percentage                  |
+| `async`     | Handle Observables/Promises |
+
+🧩 Custom Pipe Example
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'reverse',
+  standalone: true
+})
+export class ReversePipe implements PipeTransform {
+  transform(value: string): string {
+    return value.split('').reverse().join('');
+  }
+}
+
+
+What is directive?
+A directive is an Angular class that modifies the behavior, structure, or appearance of an element in the DOM.
+
+🔑 Types of Directives
+
+Component Directive
+	Has a template
+	Most commonly used directive
+	
+	Example:
+	@Component({
+	  selector: 'app-demo',
+	  template: `<h1>Hello</h1>`
+	})
+	export class DemoComponent {}
+
+Structural Directive
+	Changes DOM structure
+	Uses *
+	
+	Examples:
+		*ngIf
+		*ngFor
+		*ngFor
+		
+		
+Attribute Directive		
+		Changes appearance or behavior
+		Does NOT change structure
+		
+		Examples:
+		ngClass
+		ngStyle
+		Custom directives
+
+		🧩 Custom Attribute Directive Example	
+		<p appHighlight>Highlighted text</p>
+
+		import { Directive, ElementRef, HostListener } from '@angular/core';
+
+		@Directive({
+		  selector: '[appHighlight]',
+		  standalone: true
+		})
+		export class HighlightDirective {
+
+		  constructor(private el: ElementRef) {}
+
+		  @HostListener('mouseenter')
+		  onEnter() {
+			this.el.nativeElement.style.backgroundColor = 'yellow';
+		  }
+
+		  @HostListener('mouseleave')
+		  onLeave() {
+			this.el.nativeElement.style.backgroundColor = '';
+		  }
+		}
+
+		
+What is routing?
+Routing in Angular enables navigation between different components based on URL changes without reloading the page.
+
+🧩 Basic Routing Example (Standalone App)
+
+app.routes.ts
+
+import { Routes } from '@angular/router';
+import { HomeComponent } from './home.component';
+import { AboutComponent } from './about.component';
+
+export const routes: Routes = [
+  { path: '', component: HomeComponent },
+  { path: 'about', component: AboutComponent }
+];
+
+
+app.routes.ts
+
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig = {
+  providers: [provideRouter(routes)]
+};
+
+
+Template
+<a routerLink="/">Home</a>
+<a routerLink="/about">About</a>
+
+<router-outlet></router-outlet>
+
+🔑 Key Routing Elements
+| Element        | Purpose                        |
+| -------------- | ------------------------------ |
+| `Routes`       | Defines path-component mapping |
+| `RouterOutlet` | Displays routed component      |
+| `routerLink`   | Navigate via template          |
+| `Router`       | Navigate programmatically      |
+
+
+Programmatic Navigation
+
+constructor(private router: Router) {}
+
+goHome() {
+  this.router.navigate(['/']);
+}
+
+What is angular Child routes?
+Child routing allows defining nested routes so child components render inside a parent component using an additional router-outlet.
+
+🧩 Basic Example (Standalone Components)
+
+Parent Component Template
+<h2>Dashboard</h2>
+
+<nav>
+  <a routerLink="profile">Profile</a>
+  <a routerLink="settings">Settings</a>
+</nav>
+
+<router-outlet></router-outlet>
+
+
+Child Components
+@Component({
+  standalone: true,
+  template: `<p>Profile Works!</p>`
+})
+export class ProfileComponent {}
+
+@Component({
+  standalone: true,
+  template: `<p>Settings Works!</p>`
+})
+export class SettingsComponent {}
+
+
+Routes Configuration
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: 'dashboard',
+    component: DashboardComponent,
+    children: [
+      { path: 'profile', component: ProfileComponent },
+      { path: 'settings', component: SettingsComponent }
+    ]
+  }
+];
+
+🔄 Programmatic Navigation to Child
+this.router.navigate(['profile'], { relativeTo: this.route });
+
+
+What is angular guard?
+An Angular guard is used to protect routes by allowing or preventing navigation based on specific conditions.
+
+🔑 Types of Angular Guards
+
+CanActivate	// ✔ Controls access before entering a route
+
+@Injectable({ providedIn: 'root' })
+export class AuthGuard {
+  canActivate(): boolean {
+    return isLoggedIn();
+  }
+}
+
+CanDeactivate	//	✔ Prevents leaving a route (e.g., unsaved form)
+
+canDeactivate(): boolean {
+  return confirm('Leave without saving?');
+}
+
+
+CanLoad		//✔ Prevents lazy-loaded modules from loading
+canLoad(): boolean {
+  return isLoggedIn();
+}
+
+
+CanActivateChild	//✔ Protects child routes
+canActivateChild(): boolean {
+  return isAdmin();
+}
+
+
+Resolve	// ✔ Fetches data before route loads
+resolve() {
+  return this.http.get('/users');
+}
+
+
+What is router level render mode?
+Router-level render mode allows Angular to decide how individual routes are rendered—server-side, client-side, or pre-rendered—based on route configuration.
+
+🧩 Example: Route Configuration
+import { Routes } from '@angular/router';
+import { RenderMode } from '@angular/core';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./home.component')
+      .then(m => m.HomeComponent),
+    data: { renderMode: RenderMode.Server }
+  },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./dashboard.component')
+      .then(m => m.DashboardComponent),
+    data: { renderMode: RenderMode.Client }
+  }
+];
+
+🔄 Common Render Modes
+| Render Mode | Description              |
+| ----------- | ------------------------ |
+| `Server`    | Rendered on server (SSR) |
+| `Client`    | Rendered only in browser |
+| `Prerender` | Generated at build time  |
+
+
+What is lazy loading in angular?
+⚡ Lazy Loading (Performance)
+{
+  path: 'users',
+  loadComponent: () => import('./users.component')
+    .then(m => m.UsersComponent)
+}
+
+
+What are the state management options in angular?
+Angular state management can be handled via local component/service state, RxJS, Signals, or structured state libraries like NgRx, NGXS, or Akita depending on app complexity.
+
+
+What is RXJS?
+RxJS is a library for managing asynchronous data streams using Observables, allowing reactive programming in Angular applications.
+
+🔄 Basic Example: HTTP Request
+import { HttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-user',
+  template: `<ul><li *ngFor="let user of users">{{ user.name }}</li></ul>`
+})
+export class UserComponent {
+  users: any[] = [];
+
+  constructor(private http: HttpClient) {
+    this.http.get<any[]>('https://api.example.com/users')
+      .subscribe(data => this.users = data);
+  }
+}
+
+🔑 Common RxJS Operators
+| Operator       | Purpose                                       |
+| -------------- | --------------------------------------------- |
+| `map`          | Transform emitted data                        |
+| `filter`       | Filter data                                   |
+| `tap`          | Perform side effects (logging)                |
+| `debounceTime` | Wait before emitting (useful in search)       |
+| `switchMap`    | Switch to a new Observable (cancels previous) |
+
+
+
+
+What us HTTP Interceptor?
+An HTTP interceptor is an Angular service that intercepts and modifies HTTP requests and responses globally before they reach the application code.
+
+🧩 Example: Auth Interceptor (Class-Based)
+import { Injectable } from '@angular/core';
+import {
+  HttpInterceptor,
+  HttpRequest,
+  HttpHandler,
+  HttpEvent
+} from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class AuthInterceptor implements HttpInterceptor {
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const token = localStorage.getItem('token');
+    const clonedReq = req.clone({
+      setHeaders: {
+        Authorization: token ? `Bearer ${token}` : ''
+      }
+    });
+    return next.handle(clonedReq);
+  }
+}
+
+
+Providing Interceptor (Standalone / Angular 19)
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(
+      withInterceptors([AuthInterceptor])
+    )
+  ]
+});
+
+🔄 Common Use Cases
+Authentication – JWT tokens
+Global Error Handling
+Request Logging
+Caching / Retrying Requests
+
+
+What is signal model?
+A Signal Model in Angular is a reactive state object built with signals that automatically updates the UI when its properties change.
+
+🧩 Basic Example: Counter Signal Model
+import { signal, computed } from '@angular/core';
+
+export class CounterModel {
+  count = signal(0);
+  step = signal(1);
+
+  increment() {
+    this.count.update(c => c + this.step());
+  }
+
+  decrement() {
+    this.count.update(c => c - this.step());
+  }
+
+  get double() {
+    return computed(() => this.count() * 2);
+  }
+}
+
+import { Component } from '@angular/core';
+import { CounterModel } from './counter.model';
+
+@Component({
+  selector: 'app-counter',
+  standalone: true,
+  template: `
+    <p>Count: {{ counter.count() }}</p>
+    <p>Double: {{ counter.double()() }}</p>
+    <button (click)="counter.increment()">+</button>
+    <button (click)="counter.decrement()">-</button>
+  `
+})
+export class CounterComponent {
+  counter = new CounterModel();
+}
+
+
+What is signal input & output?
+Signal Input and Output allow Angular components to pass reactive signal values between parent and child, enabling automatic UI updates without manual subscriptions or events.
+
+🧩 Example: Signal Input & Output
+
+
+Child Component:
+
+import { Component, Input, Output, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-child',
+  standalone: true,
+  template: `
+    <p>Child Count: {{ count() }}</p>
+    <button (click)="increment()">Increment</button>
+  `
+})
+export class ChildComponent {
+  @Input({ signal: true }) count!: Signal<number>;
+  @Output({ signal: true }) countChange = signal(0);
+
+  increment() {
+    // update output signal
+    this.countChange.set(this.count() + 1);
+  }
+}
+
+
+Parent Component:	// ✅ count signal in parent automatically updates when child changes it.
+					// ✅ No @Output EventEmitter or subscription needed.
+
+import { Component, signal } from '@angular/core';
+import { ChildComponent } from './child.component';
+
+@Component({
+  selector: 'app-parent',
+  standalone: true,
+  imports: [ChildComponent],
+  template: `
+    <p>Parent Count: {{ count() }}</p>
+    <app-child [count]="count" [countChange]="count"></app-child>
+  `
+})
+export class ParentComponent {
+  count = signal(0);
+}
+
+
+What is signal queries?
+Signal Queries in Angular are reactive derived signals used to query or compute values from one or more signals, updating automatically when the underlying signals change.
+
+🧩 Basic Example: Filter a List	// ✅ filteredUsers automatically updates whenever users or search changes.
+
+
+import { signal, computed } from '@angular/core';
+
+interface User {
+  id: number;
+  name: string;
+}
+
+export class UserModel {
+  users = signal<User[]>([
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
+    { id: 3, name: 'Charlie' }
+  ]);
+
+  search = signal('');
+
+  // Signal Query: derived signal
+  filteredUsers = computed(() => 
+    this.users().filter(user =>
+      user.name.toLowerCase().includes(this.search().toLowerCase())
+    )
+  );
+}
+
+<input type="text" [(ngModel)]="userModel.search" placeholder="Search users" />
+<ul>
+  <li *ngFor="let user of userModel.filteredUsers()">
+    {{ user.name }}
+  </li>
+</ul>
+
+
+Diff between view child & content child?
+@ViewChild accesses elements inside a component’s own template, while @ContentChild accesses elements projected into the component using <ng-content>.
+
+@ViewChild is used to access elements, components, or directives that are part of a component’s own template (view).
+
+<input #myInput />
+
+@ViewChild('myInput') input!: ElementRef;
+
+ngAfterViewInit() {
+  this.input.nativeElement.focus();
+}
+
+@ContentChild is used to access projected content passed from a parent component using <ng-content>.
+
+<ng-content></ng-content>
+
+<app-card>
+  <p #projectedText>Hello</p>
+</app-card>
+
+🔑 Key Differences (Interview Favorite Table)
+| Feature        | `@ViewChild`             | `@ContentChild`      |
+| -------------- | ------------------------ | -------------------- |
+| Accesses       | Component’s own template | Projected content    |
+| Looks inside   | View                     | Content projection   |
+| Used with      | HTML, child components   | `<ng-content>`       |
+| Lifecycle hook | `ngAfterViewInit`        | `ngAfterContentInit` |
+
+
+What us HMR?
+
+HMR(Hot Module Replacement) is a development feature that replaces updated modules in a running Angular application without reloading the entire page.
+
+HMR updates:	// 👉 without refreshing the page, 👉 without losing app state (form data, UI state)
+	Components
+	Templates
+	Styles
+	
+Angular CLI enables HMR by default for ng serve.
+
+explicitly:
+
+ng serve --hmr
+
+
+How to implement environmental setup in angular?
+Environment setup in Angular allows managing different configuration values for development, production, and other environments using environment files and build configurations.
+
+1️ Create Environment Files
+// environment.ts (default / dev)
+export const environment = {
+  production: false,
+  apiUrl: 'https://dev.api.com'
+};
+
+
+// environment.prod.ts (production)
+export const environment = {
+  production: true,
+  apiUrl: 'https://api.com'
+};
+
+
+2️ Use Environment Values in Code
+import { environment } from '../environments/environment';
+
+this.http.get(`${environment.apiUrl}/users`);
+
+3️ Configure angular.json (File Replacement)
+"configurations": {
+  "production": {
+    "fileReplacements": [
+      {
+        "replace": "src/environments/environment.ts",
+        "with": "src/environments/environment.prod.ts"
+      }
+    ]
+  }
+}
+
+
+4️ Run for Different Environments
+ng serve
+ng serve --configuration=production
+ng build --configuration=production
+
+
+How to get disabled form control value in reactive froms?
+In reactive forms, disabled controls are excluded from form.value, and getRawValue() is used to retrieve their values.
+
+✅ Correct Ways to Get Disabled Control Values
+
+✅ Use getRawValue() (Recommended)
+	getRawValue() returns all values, including disabled controls.
+	
+	this.form = this.fb.group({
+	  username: [{ value: 'john', disabled: true }],
+	  email: ['john@mail.com']
+	});
+
+	const allValues = this.form.getRawValue();
+	console.log(allValues);
+
+
+What is ng-content content projection?
+Content projection using ng-content allows a component to display content provided by its parent inside the child’s template.
+
+🧩 Basic Example (Single Slot)
+Parent Component
+<app-card>
+  <p>This is projected content</p>
+</app-card>
+
+
+Child Component Template
+<div class="card">
+  <ng-content></ng-content>
+</div>
+
+
+🧩 Multiple Slot Projection (Selectors)
+<app-layout>
+  <h1 header>Title</h1>
+  <p body>Content goes here</p>
+</app-layout>
+
+
+<header>
+  <ng-content select="[header]"></ng-content>
+</header>
+
+<main>
+  <ng-content select="[body]"></ng-content>
+</main>
+
+🔑 Lifecycle Hook with Projection
+ngAfterContentInit()
+@ContentChild()
+
+
+What are the new features in angular 19?
+
+🚀 Key New Features in Angular 19
+✅ 1. Standalone Components by Default
+✅ 2. Incremental Hydration (Developer Preview)
+✅ 3. Route-Level Render Mode
+✅ 4. Linked Signals
+✅ 5. Resource APIs (resource() / rxResource())
+✅ 6. Hot Module Replacement (HMR) Enhancements
+✅ 7. Zoneless Change Detection (Experimental)
+✅ 8. TypeScript 5.x Support
+✅ 9. Enhanced Reactivity APIs
+
+
+How to deploy angular application?
+🧠 High-Level Steps
+	Build the Angular app for production
+	Upload the build files to a hosting server
+	Configure routing (if needed)
+	Serve the app over HTTP/HTTPS
+	
+	✅ Step 1: Build Angular App (Production)
+	
+	ng build --configuration production
+
+	📁 Output folder:
+	dist/
+	 └── your-app-name/
+		 ├── index.html
+		 ├── main.js
+		 ├── styles.css
+		 └── assets/
+
+	✅ Step 2: Choose a Deployment Platform
+	Common Angular Deployment Options
+			Firebase Hosting
+			Netlify
+			Vercel
+			GitHub Pages
+			AWS S3 + CloudFront
+			Nginx / Apache server
+
+What are the commonly used angular CLI commands?
+
+✅ Create New Angular App
+	ng new my-app	//	Creates a new Angular project with routing and styling options.
+
+✅ Serve Application
+	ng serve	//	Runs the app locally (default: http://localhost:4200).
+	
+	ng serve --open		//	Opens the app automatically in the browser.
+	
+🔹 Generate Commands (Most Used)
+
+	✅ Component
+	ng generate component user
+	ng g c user
+
+	✅ Service
+	ng generate service user
+	ng g s user
+	
+	✅ Directive
+	ng generate directive highlight
+
+	✅ Pipe
+	ng generate pipe capitalize
+
+	✅ Guard
+	ng generate guard auth
+	
+	✅ Interface / Enum
+	ng generate interface user
+	ng generate enum roles
+	
+🔹 Build & Deployment
+
+	✅ Build Application
+	ng build
+
+	✅ Production Build
+	ng build --configuration production
+
+	✅ Unit Tests
+	ng test
+
+	✅ End-to-End Tests
+	ng e2e
+
+🔹 Code Quality & Maintenance
+	
+	✅ Lint Code
+	ng lint
+	
+	✅ Update Angular Version
+	ng update
+
+	✅ Angular Version
+	ng version
+
+	✅ Help
+	ng help
+	
+🔹 SSR (Angular Universal)
+	ng add @angular/ssr
+	
+🔹 Cache Management
+	ng cache clean
+
+
+What is server side rendering?
+Server-Side Rendering renders the Angular app on the server and sends ready-to-display HTML to the client, improving performance and SEO.
+
+ng add @angular/ssr
+
+🔥 SSR vs CSR (Client-Side Rendering)
+| Feature      | SSR         | CSR            |
+| ------------ | ----------- | -------------- |
+| Rendering    | Server      | Browser        |
+| Initial Load | Fast        | Slower         |
+| SEO          | Excellent   | Limited        |
+| Hosting      | Node server | Static hosting |
+
+
+🧠 SSR vs SSG vs CSR
+| Type            | Description                    |
+| --------------- | ------------------------------ |
+| CSR             | Rendered fully in browser      |
+| SSR             | Rendered per request on server |
+| SSG (Prerender) | Generated at build time        |
+
+
+
+What is Material UI?
+What is NGRX?
+What is NGRX effects?
+Can we have multiple store in NGRX?
+
