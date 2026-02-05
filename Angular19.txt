@@ -79,8 +79,22 @@ A defer view allows Angular to:
 	Improve first load performance
 	
 	🧩 Basic Syntax
-	@defer {
-		<app-heavy-component />
+	@defer (on interaction) {
+		<app-chart />
+	}
+	@placeholder {
+	  <skeleton-loader />
+	}
+	@loading {
+	  <p>Loading…</p>
+	}
+	@error {
+	  <p>Something went wrong</p>
+	}
+
+	
+	@defer (on timer(3s)) { // Loads when time meet.
+	
 	}
 	
 	On viewport (most common)	// Loads when it enters the screen.
@@ -142,7 +156,21 @@ They were introduced in Angular 17 and are standard in Angular 17–19.
 
 	
 What is resource API?
+
 The Resource API is an Angular feature that provides a reactive, signal-based way to fetch and manage asynchronous data with built-in loading, error handling, and caching.
+
+@if (userResource.isLoading()) {
+  <p>Loading...</p>
+}
+
+@if (userResource.error()) {
+  <p>Error loading data</p>
+}
+
+@if (userResource.hasValue()) {
+  <pre>{{ userResource.value() | json }}</pre>
+}
+
 
 Example:
 
@@ -731,7 +759,7 @@ Structural Directive
 	Examples:
 		*ngIf
 		*ngFor
-		*ngFor
+		*ngSwitch
 		
 		
 Attribute Directive		

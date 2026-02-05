@@ -1,0 +1,134 @@
+SOLID Design Principles
+
+SOLID = 5 object-oriented design principles that make code.
+	
+S – Single Responsibility Principle
+O – Open / Closed Principle
+L – Liskov Substitution Principle
+I – Interface Segregation Principle
+D – Dependency Inversion Principle
+
+1️. S – Single Responsibility Principle (SRP)
+	👉 A class should have only one reason to change
+	
+	❌ Bad (multiple responsibilities):
+	class UserService {
+	  getUser() {}
+	  saveUser() {}
+	  sendEmail() {}
+	}
+	
+	✔️ Good (separated responsibilities):
+	class UserService {
+	  getUser() {}
+	  saveUser() {}
+	}
+
+	class EmailService {
+	  sendEmail() {}
+	}
+
+2️. O – Open / Closed Principle (OCP)
+	👉 Open for extension, closed for modification
+	
+	❌ Bad (need to change existing code):
+	class DiscountService {
+	  getDiscount(type: string) {
+		if (type === 'student') return 10;
+		if (type === 'senior') return 20;
+	  }
+	}
+	
+	✔️ Good (extend without modifying):
+	interface Discount {
+	  getDiscount(): number;
+	}
+
+	class StudentDiscount implements Discount {
+	  getDiscount() { return 10; }
+	}
+
+	class SeniorDiscount implements Discount {
+	  getDiscount() { return 20; }
+	}
+	
+3️ L – Liskov Substitution Principle (LSP)
+	👉 A child class must be usable in place of its parent
+	
+	❌ Bad:
+	class Bird {
+	  fly() {}
+	}
+
+	class Penguin extends Bird {
+	  fly() {
+		throw new Error('Cannot fly');
+	  }
+	}
+	
+	✔️ Good:
+	class Bird {}
+
+	class FlyingBird extends Bird {
+	  fly() {}
+	}
+
+	class Penguin extends Bird {
+	  swim() {}
+	}
+
+	📌 Child classes should not break parent behavior.
+	
+
+4️ I – Interface Segregation Principle (ISP)	
+	👉 Don’t force classes to implement methods they don’t use
+	
+	❌ Bad:
+	interface Worker {
+	  work(): void;
+	  eat(): void;
+	}
+
+	class Robot implements Worker {
+	  work() {}
+	  eat() {} // ❌ makes no sense
+	}
+	
+	✔️ Good:
+	interface Workable {
+	  work(): void;
+	}
+
+	interface Eatable {
+	  eat(): void;
+	}
+	
+	class Robot implements Workable {
+	  work() {}
+	}
+
+5️  D – Dependency Inversion Principle (DIP)
+	👉 Depend on abstractions, not concrete implementations
+	
+	❌ Bad:
+	class Car {
+	  engine = new PetrolEngine();
+	}
+
+	✔️ Good:
+	interface Engine {
+	  start(): void;
+	}
+
+	class PetrolEngine implements Engine {
+	  start() {}
+	}
+
+	class ElectricEngine implements Engine {
+	  start() {}
+	}
+
+	class Car {
+	  constructor(private engine: Engine) {}
+	}
+

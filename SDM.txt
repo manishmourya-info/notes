@@ -1,0 +1,115 @@
+Software Development Methodology
+
+Software Development Methodology is basically the framework or approach teams use to plan, build, test, and deliver software. It defines how work flows from idea → code → release → maintenance.
+
+A structured way to:
+	Gather requirements
+	Design the solution
+	Develop and test software
+	Release and maintain it
+	Manage change and risk
+	
+1. Waterfall
+	Linear and sequential
+		One phase finishes before the next starts.
+		Easy to understand, hard to change.
+		
+	Best for:
+	Clear, fixed requirements (e.g., government or regulated projects)
+	
+	Phases:
+	Requirements → Design → Development → Testing → Deployment → Maintenance
+	
+2. Agile
+	Iterative and flexible
+		Work delivered in small increments
+		Frequent feedback and adaptation
+	
+	Best for:
+	Evolving requirements, fast-moving products
+
+	Common frameworks: Scrum, Kanban, XP
+	
+3. Scrum (Agile framework)
+	Work divided into sprints (1–4 weeks)
+	Roles: Product Owner, Scrum Master, Dev Team
+	Ceremonies: Sprint Planning, Daily Standup, Review, Retrospective
+	Focus: Deliver working software often
+	
+4. Kanban (Agile framework)
+	Visual workflow using a board
+	Limits work in progress (WIP)
+	Continuous delivery (no fixed sprints)
+	Focus: Flow and efficiency
+	
+Agile Roles (Scrum example)
+	Product Owner
+		Defines what to build
+		Prioritizes backlog
+		Represents customer needs
+	
+	Scrum Master
+		Facilitates Agile practices
+		Removes blockers
+		Coaches the team
+		
+	Development Team
+		Cross-functional
+		Self-organizing
+		Builds the product
+		
+	Stakeholder
+		Anyone with interest in the product (customers, managers, users).
+
+Agile Ceremonies (Scrum)
+| Ceremony             | Purpose                |
+| -------------------- | ---------------------- |
+| Sprint Planning      | Decide what to build   |
+| Daily Stand-up       | Sync & remove blockers |
+| Sprint Review        | Demo working software  |
+| Sprint Retrospective | Improve the process    |
+
+
+Work Items:
+
+Epic
+	Large body of work that can be broken into features or stories.
+
+Feature
+	A specific capability that delivers value to the user.
+
+User Story
+	Small requirement written from user perspective:
+	As a user, I want X so that Y.
+
+Task
+   Technical work needed to complete a story.
+   
+
+Flow & Kanban Terms
+
+Kanban Board
+	Visual workflow (To Do → In Progress → Done).
+
+WIP Limit
+	Maximum number of items allowed in progress.
+
+Lead Time
+	Time from request to delivery.
+
+Cycle Time
+	Time taken to complete work once started.
+
+
+Quality & Delivery
+	Definition of Done (DoD)
+		Criteria that must be met for work to be considered complete.
+
+	Acceptance Criteria
+		Conditions that define success for a user story.
+	
+	Technical Debt
+		Shortcuts taken now that may cause issues later.
+	
+	Refactoring
+		Improving code without changing behavior.
