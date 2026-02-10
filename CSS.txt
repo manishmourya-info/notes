@@ -1,0 +1,233 @@
+What is CSS?
+CSS (Cascading Style Sheets) is used to style and layout web pages—for example, colors, fonts, spacing, and positioning—separately from HTML content.
+
+What are the different types of CSS?
+Inline CSS – written directly inside an HTML tag
+Internal CSS – written inside a <style> tag in the <head>
+External CSS – written in a separate .css file (best practice)
+
+Difference between class and id selectors?
+	class can be used multiple times
+	id is unique and used only once
+	id has higher specificity than class
+
+
+What is CSS specificity?
+Specificity decides which CSS rule is applied when multiple rules target the same element.
+
+Order (low → high):
+	Element selector
+	Class selector
+	ID selector
+	Inline styles
+	!important (highest, not recommended)
+
+
+Difference between display: none and visibility: hidden?
+	display: none → element is removed from layout
+	visibility: hidden → element is hidden but still takes space
+	
+
+What is position property?
+Controls how an element is positioned:
+	static (default)
+	relative
+	absolute
+	fixed
+	sticky
+	
+Difference between em and rem?
+	em → relative to parent element
+	rem → relative to root (html) element
+	
+
+What is CSS position Property
+The position property specifies the positioning type for an element.
+
+This property can have one of the following values:
+
+static - This is default and Static positioned elements are not affected by the top, bottom, left, and right properties.
+relative - Setting the top, right, bottom, and left properties will cause the element to be adjusted away from its normal position. Other content will not be adjusted to fit into any gap left by the element.
+fixed - An element with position: fixed; is positioned relative to the viewport, which means it always stays in the same place even if the page is scrolled. The top, right, bottom, and left properties are used set the final location of the element.
+absolute - An element with position: absolute; is positioned relative to the nearest positioned ancestor (with position other than static).
+sticky - An element with position: sticky; toggles between a relative and fixed position, depending on the scroll position.
+
+	
+CSS Position Offsets
+The top, right, bottom, and left properties are used to position elements.
+
+
+The CSS z-index Property
+The z-index property specifies the stack order of positioned elements.
+The stack order defines which element should be placed in front or behind other elements.
+
+
+The CSS overflow Property
+The CSS overflow property controls what happens to content that is too big to fit into an area.
+
+The overflow property has the following values:
+	visible - Default. The overflow is not clipped. The content renders outside the element's box
+	hidden - The overflow is clipped, and the rest of the content is hidden
+	scroll - Scrollbars are added. User must scroll to see all content
+	auto - Similar to scroll, but adds scrollbars only when necessary
+
+overflow-x : Specifies what to do with the left/right edges of the content if it overflows the element's content area
+overflow-y : Specifies what to do with the top/bottom edges of the content if it overflows the element's content area
+
+
+CSS Combinators
+A combinator is something that defines the relationship between two or more selectors.
+
+There are four different combinators in CSS:
+	Descendant combinator (space) :The descendant combinator matches all elements that are descendants (children, grandchildren, etc.) of a specified element.
+	
+	Example :
+	div p {
+		background-color: yellow;
+	}
+
+	Child combinator (>) : The child combinator selects all elements that are direct children of a specified element.
+	Example :
+		div > p {
+				background-color: yellow;
+		}
+
+	Next sibling combinator (+)	: The next sibling combinator is used to select an element that is directly after a specific element.
+	Example :
+	div + p {
+		background-color: yellow;
+	}
+
+	Subsequent-sibling combiator (~) : The subsequent-sibling combinator selects all elements that are next siblings of a specified element.
+	Example :
+	div ~ p {
+		background-color: yellow;
+	}
+	
+CSS Pseudo-classes
+A CSS pseudo-class is a keyword that can be added to a selector, to define a style for a special state of an element.
+Syntax:
+selector:pseudo-class-name {
+  CSS properties
+}
+
+Interactive Pseudo-classes //Interactive pseudo-classes apply styles based on user interaction:
+	:hover - When mouse is over an element
+	:focus - When an element has focus
+	:active - When an element is being activated
+	:link - Unvisited links
+	:visited - Visited links
+
+Structural Pseudo-classes // Structural pseudo-classes select elements based on their position in the document tree:
+	:first-child - First child of a parent
+	:last-child - Last child of a parent
+	:nth-child(n) - The nth child of a parent
+	:lang() - Elements with a specific language
+
+
+CSS Pseudo-Elements
+A CSS pseudo-element is a keyword that can be added to a selector, to style a specific part of an element.
+Syntax:
+selector::pseudo-element-name {
+  CSS properties
+}
+
+Text Pseudo-elements	//Text pseudo-elements style specific parts of text content:
+	::first-line - Style the first line of text
+	::first-letter - Style the first letter of text
+
+
+Content Pseudo-elements	//Content pseudo-elements insert or style generated content:
+	::before - Insert content before an element
+	::after - Insert content after an element
+	::marker - Style list item markers
+	::selection - Style user-selected text
+	::backdrop - Style dialog backdrop
+
+CSS Image Opacity
+The opacity property specifies the opacity/transparency of an element.
+The opacity property can take a value from 0.0 - 1.0:
+
+	0.0 - The element will be completely transparent
+	0.5 - The element will be 50% transparent
+	1.0 - Default. The element will be fully opaque
+
+
+CSS Attribute Selectors
+CSS attribute selectors are used to select and style HTML elements with a specific attribute or attribute value, or both.
+
+
+Example:
+a[target] {
+  background-color: yellow;
+}
+
+CSS [attribute^="value"] Selector 
+// The [attribute^="value"] selector is used to select elements with the specific attribute, whose value starts with a specific value.
+
+Example:
+[class^="top"] {
+  background: yellow;
+}
+
+
+CSS [attribute$="value"] Selector 
+//The [attribute$="value"] selector is used to select elements whose attribute value ends with a specific value.
+
+
+Example:
+[class$="test"] {
+  background: yellow;
+}
+
+
+CSS [attribute*="value"] Selector
+//The [attribute*="value"] selector is used to select elements whose attribute value contains a specific value.
+
+Example:
+[class*="te"] {
+  background: yellow;
+}
+
+
+Style Form Elements With Attribute Selectors
+
+Example:
+input[type="text"] {
+  width: 150px;
+  padding: 6px;
+  margin-bottom: 10px;
+  background-color: pink;
+}
+
+input[type="button"] {
+  width: 100px;
+  padding: 6px;
+  background-color: lightgreen;
+}
+
+Selector			Description
+[attribute]			Select elements with a specific attribute
+[attribute=value]	Select elements with a specific attribute with an exact value
+[attribute~=value]	Select elements with an attribute value containing a specific word
+[attribute|=value]	Select elements with the value or value followed by hyphen
+[attribute^=value]	Select elements whose value starts with a specific value
+[attribute$=value]	Select elements whose value ends with a specific value
+[attribute*=value]	Select elements whose value contains a specific value
+
+
+
+
+
+
+
+
+
+
+
+
+			
+
+
+
+

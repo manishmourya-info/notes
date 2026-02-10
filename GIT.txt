@@ -1,0 +1,246 @@
+What is Git?
+Git is a popular version control system.
+It is used for:
+	Tracking code changes
+	Tracking who made changes
+	Coding collaboration
+	
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+Use --global to set the value for every repository on your computer.
+Use --local (the default) to set it only for the current repository.
+
+
+Create a New File
+	Create a new file (with a text editor)
+	ls - List files in the folder
+	git status - Check which files are tracked
+	Understand untracked and tracked files
+	
+
+What is the Staging Environment?
+The staging environment (or staging area) is like a waiting room for your changes.
+
+git add <file> - Stage a file
+git add --all or git add -A - Stage all changes
+git status - See what is staged
+git restore --staged <file> - Unstage a file
+
+
+What is a Commit?
+A commit is like a save point in your project.
+
+Here are some key commands for commits:
+	git commit -m "message" - Commit staged changes with a message
+	git commit -a -m "message" - Commit all tracked changes (skip staging)
+	git log - See commit history
+
+Other Useful Commit Options
+git commit --allow-empty -m "Start project"	//Create an empty commit:
+git commit --no-edit	//Use previous commit message (no editor):
+git commit --amend --no-edit	//Quickly add staged changes to last commit, keep message:
+
+
+What is a Tag?
+A tag in Git is like a label or bookmark for a specific commit.
+	git tag <tagname> - Create a lightweight tag
+	git tag -a <tagname> -m "message" - Create an annotated tag
+	git tag <tagname> <commit-hash> - Tag a specific commit
+	git tag - List tags
+	git show <tagname> - Show tag details
+
+What is Git Stash? Why Use It?
+Sometimes you need to quickly switch tasks or fix a bug, but you're not ready to commit your work.
+git stash lets you save your uncommitted changes and return to a clean working directory.
+
+	git stash - Stash your changes
+	git stash push -m "message" - Stash with a message
+	git stash list - List all stashes
+	git stash branch <branchname> - Create a branch from a stash
+	git stash clear	- clear all stash
+	git stash pop	- Apply the latest stash and remove it from the stack
+	git stash apply stash@{1} - Restore a specific stash from the list
+	
+What is Git History? Why Use It?
+Git keeps a detailed record of every change made to your project.
+You can use history commands to see what changed, when, and who made the change.
+
+Key Commands for Viewing History
+	git log - Show full commit history
+	git log --oneline - Show a summary of commits
+	git show <commit> - Show details of a specific commit
+	git diff - See unstaged changes
+	git diff --staged - See staged changes
+	git log --author="Alice" - See only the commits made by a specific author:
+	git log --since="2 weeks ago"
+	
+
+Why and When to Use Git Help?
+If you forget how a command works or want to learn about its options, you can use Git's built-in help.
+	
+	git help <command> - See the manual page for a command
+	git <command> --help - See help for a command (same as above)
+	git <command> -h - See a quick summary of options
+	git help --all - List all possible Git commands
+	git help -g - List guides and concepts
+	
+
+What is a Git Branch?
+In Git, a branch is like a separate workspace where you can make changes and try new ideas without affecting the main project. Think of it as a "parallel universe" for your code.
+
+Key Commands:
+git branch hello-world-images		//Now we created a new branch called "hello-world-images"
+git branch							//To see all branches in your repository, use:
+git checkout hello-world-images     //checkout is the command used to check out a branch.
+git switch branch-name     			//checkout is the command used to check out a branch.
+git checkout -b emergency-fix		//Switched to a new branch 'emergency-fix'
+git branch -d hello-world-images	//This deletes the branch named hello-world-images (if it's already merged).
+git branch -m old-name new-name		//Rename a branch
+
+
+What is Merging in Git?
+Merging in Git means combining the changes from one branch into another.
+
+Key Commands:
+git merge emergency-fix			//Now we merge the current branch with emergency-fix
+git merge --no-ff branchname	//If you want to always create a merge commit (to keep history clearer), use git merge --no-ff branchname.
+git merge --squash branchname	//This is useful for cleaning up commit history before merging.
+git merge --abort				//If you run into trouble during a merge (like a conflict you don't want to resolve), you can cancel the merge
+
+
+What is Pulling Changes?
+This updates your local branch with changes from others, helps you avoid conflicts, and ensures your push will succeed.
+
+Key Commands:
+git pull origin main
+
+
+
+What is Pushing Changes?
+After you commit, your changes are only in your local repository.
+
+Key Commands:
+git push
+git push origin main
+
+What is Undoing and Amending Changes?
+Made a mistake? Git lets you fix things before you push!
+
+Key Commands:
+git restore <file> - Undo changes in your working directory (before staging).
+git restore --staged <file> - Unstage a file (move it out of the Staging Area).
+git reset HEAD~ - Undo your last commit (keeps changes in your working directory).
+git commit --amend - Change the last commit message or add files to your last commit.
+
+
+
+Quick decision guide:
+
+Key Commands:
+| Situation                        | Use                    |
+| -------------------------------- | ---------------------- |
+| Undo a pushed commit             | `git revert`           |
+| Undo a local commit              | `git reset`            |
+| Clean up commit history          | `git rebase -i`        |
+| Update feature branch from main  | `git rebase main`      |
+| Team is already using the branch | **Never rebase/reset** |
+
+
+Rule of thumb (tattoo-worthy)
+-If it’s pushed → revert
+-If it’s local → reset or rebase
+
+
+
+Explain git revert.
+
+	It creates a new commit that reverses the changes introduced by an earlier commit.
+	👉 The original commit stays in history.
+	👉 Nothing is rewritten.
+
+	git revert <commit-hash>
+
+	Revert the most recent commit
+		git revert HEAD
+
+	Revert a specific commit
+		git revert a1b2c3d
+
+	Revert multiple commits
+		git revert a1b2c3d..HEAD
+
+
+Explain git reset.
+	It moves HEAD (and your branch) to an earlier commit.
+	
+	git reset [mode] <commit>
+
+	The three reset modes (this matters)
+	
+	git reset --soft HEAD~1	//	--soft — undo commit, keep changes staged
+		Commit removed
+		Changes still staged
+	
+	git reset HEAD~1 or git reset --mixed HEAD~1  //--mixed (default) — undo commit, keep changes unstaged
+		Commit removed
+		Changes kept, but unstaged
+		
+	git reset --hard HEAD~1	 //--hard — nuke it from orbit
+		Commit removed
+		Changes deleted from disk 💥
+	
+	
+What git rebase does
+	It replays your commits on top of another base commit.
+	
+	Rebase your branch onto main
+	git checkout feature
+	git rebase main
+	
+	git rebase --abort
+
+	After rebasing a pushed branch:
+		git push --force-with-lease
+		
+	
+	
+Safety tip 🧠
+git reflog	//You can usually recover “lost” commits.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+	
+
+
+							//checkout is the command used to check out a branch.
+
+
+
+
+
+
+
+
+
+	
+
+
+

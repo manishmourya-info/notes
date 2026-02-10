@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 JVM Memory Structure:
 	Java memory is mainly divided into Heap and Non-Heap areas.
 		1.1 Heap Memory (Runtime Data Area)

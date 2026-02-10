@@ -1,0 +1,560 @@
+What is RxJS
+It’s a library for working with asynchronous data streams.
+
+Examples of data streams:
+	Mouse clicks
+	Keyboard input
+	HTTP responses
+	WebSocket messages
+	Timers / intervals
+	Form value changes
+	
+Instead of handling these with callbacks or promises, RxJS gives you a powerful, consistent way to work with them.
+
+
+What is an Observable?
+An Observable is a stream that can:
+	emit values
+	emit errors
+	complete
+	
+import { Observable } from 'rxjs';
+
+const obs$ = new Observable(subscriber => {
+  subscriber.next(1);
+  subscriber.next(2);
+  subscriber.next(3);
+  subscriber.complete();
+});
+
+
+Nothing happens until you subscribe 👇
+  
+  obs$.subscribe({
+	  next: value => console.log(value),
+	  error: err => console.error(err),
+	  complete: () => console.log('Done')
+	});
+
+ const sub = this.value$.subscribe(x => {
+      this.values?.push(x);  
+  });
+
+
+
+Why async pipe shows ONLY the last value
+
+{{ myObservable$ | async }}
+
+The async pipe:
+	subscribes to the observable
+	listens for emissions
+	renders only the latest emitted value
+	automatically unsubscribes
+	💡 It does NOT keep previous values.
+	
+	
+Creating Observables predefined functions:
+
+What of() does
+
+import { of } from 'rxjs';
+of(1, 2, 3)
+
+This creates an Observable that:
+
+emits 1
+then emits 2
+then emits 3
+then completes	
+
+
+Examples : 
+
+of(10, 20, 30).subscribe({
+  next: v => console.log(v),
+  complete: () => console.log('done')
+});
+
+
+What from() does
+👉 “turn this thing into an Observable”
+	Usually used for arrays, promises, strings, maps, sets, etc.
+	
+import { from } from 'rxjs';
+
+from(source)
+
+
+1️. From an array
+	
+	from([1, 2, 3]).subscribe(console.log);
+	
+	Output:
+	1
+	2
+	3
+
+2️. From a Promise	
+
+   from(fetch('/api/data'))
+   .subscribe(response => console.log(response));
+	
+   Emits once
+   Resolves when the Promise resolves
+   Errors if the Promise rejects
+	
+	
+3️. From a string
+	
+	from('ABC').subscribe(console.log);
+	Output:
+	A
+	B
+	C
+
+4️. From a Map	
+	
+	const map = new Map([
+					['a', 1],
+					['b', 2]
+				]);
+
+	from(map).subscribe(console.log);
+
+	Output:
+	['a', 1]
+	['b', 2]
+
+5️. From a Set
+	from(new Set([1, 2, 3])).subscribe(console.log);
+	Output:
+	1
+	2
+	3
+	
+from vs of (super important)
+| Source    | `of(source)`         | `from(source)`       |
+| --------- | -------------------- | -------------------- |
+| `[1,2,3]` | emits array once     | emits 1,2,3          |
+| `Promise` | emits promise object | emits resolved value |
+| `'ABC'`   | emits `'ABC'`        | emits `'A','B','C'`  |
+
+of → “here are some values”
+from → “unwrap this into values”
+
+
+What interval() does
+It’s basically a setInterval, but as an Observable.
+
+import { interval } from 'rxjs';
+
+interval(1000)
+
+waits 1000 ms
+emits 0
+then 1
+then 2
+keeps going forever (until you unsubscribe)
+
+
+Important things to know
+		🔹 Starts at 0
+		🔹 Never completes by itself
+		
+
+What timer() does
+👉 “emit a value after a delay — optionally keep emitting on an interval”
+
+	setTimeout or setTimeout + setInterval but as an Observable.
+
+Emit once after a delay
+
+	import { timer } from 'rxjs';
+
+	timer(3000).subscribe(console.log);
+
+	output:
+	 0
+ 
+Emit repeatedly (delay + interval)
+	timer(2000, 1000).subscribe(console.log);
+ 
+	Behavior:
+		wait 2 seconds
+		emit 0
+		then every 1 second:
+		1, 2, 3, ...
+
+Auto-unsubscribe after N emissions
+
+timer(0, 1000)
+  .pipe(take(5))
+  .subscribe(console.log);
+
+
+		
+interval vs timer
+| Operator           | Behavior                   |
+| ------------------ | -------------------------- |
+| `interval(ms)`     | starts after `ms`, repeats |
+| `timer(delay, ms)` | delay first, then repeat   |
+| `timer(delay)`     | emit once                  |
+
+
+Promises in Angular
+Angular is just TypeScript + JavaScript under the hood, so Promises are plain JS Promises.
+
+A Promise:
+	runs once
+	resolves once (or rejects)
+	can’t be canceled
+	
+Examples:
+
+const myPromise = new Promise<string>((resolve, reject) => {
+  setTimeout(() => {
+    resolve('Hello from Promise');
+  }, 1000);
+});
+
+myPromise.then(result => {
+  console.log(result);
+});
+
+
+In Angular :
+
+
+Service:
+
+getUser(): Promise<any> {
+    return fetch('/api/user')
+      .then(res => res.json());
+}
+  
+getUsers(): Promise<any[]> {
+    return firstValueFrom(this.httpClient.get<any[]>('https://jsonplaceholder.typicode.com/todos'));
+  }
+
+Consume it in a component:
+
+this.userService.getUser()
+  .then(user => {
+    this.user = user;
+  })
+  .catch(err => console.error(err));
+
+
+Promises have their own finally() method.
+
+this.service.getData()
+  .then(data => {
+    this.data = data;
+  })
+  .catch(err => {
+    console.error(err);
+  })
+  .finally(() => {
+    this.loading = false;
+  });
+
+
+
+Observable vs Promise (important)
+| Promise              | Observable            |
+| -------------------- | --------------------- |
+| Emits once           | Emits many values     |
+| Executes immediately | Executes on subscribe |
+| Cannot be canceled   | Can be unsubscribed   |
+| Not lazy             | Lazy                  
+
+
+What is a Subject in Angular (RxJS)?
+	A Subject is both:
+	an Observable (you can subscribe to it)
+	an Observer (you can next(), error(), complete() it)
+	
+	Think of it as a multicast event bus — one emission, many listeners.
+
+	Examples :
+	
+	import { Subject } from 'rxjs';
+
+	const subject$ = new Subject<number>();
+
+	subject$.subscribe(v => console.log('A:', v));
+	subject$.subscribe(v => console.log('B:', v));
+
+	subject$.next(1);
+	// A: 1
+	// B: 1
+
+	
+
+Why Subjects are used in Angular apps
+	Component → component communication
+	Event broadcasting
+	Manual state updates
+	Service-based data sharing
+
+Example: sharing data via a service
+
+@Injectable({ providedIn: 'root' })
+export class DataService {
+  private dataSubject = new Subject<string>();
+  data$ = this.dataSubject.asObservable();
+
+  sendData(value: string) {
+    this.dataSubject.next(value);
+  }
+}
+
+
+What is a BehaviorSubject?
+A BehaviorSubject is an RxJS Subject that:
+✅ Requires an initial value
+✅ Stores the latest value
+✅ Immediately emits the current value to new subscribers
+
+
+Example:
+import { BehaviorSubject } from 'rxjs';
+
+const user$ = new BehaviorSubject<string | null>(null);
+
+user$.subscribe(v => console.log(v)); // null immediately
+user$.next('Alice');
+
+
+BehaviorSubject vs Subject (quick truth table)
+| Feature          | Subject | BehaviorSubject |
+| ---------------- | ------- | --------------- |
+| Initial value    | ❌       | ✅               |
+| Keeps last value | ❌       | ✅               |
+| Late subscribers | ❌       | ✅               |
+| Good for state   | ❌       | ✅               |
+| Good for events  | ✅       | ❌               |
+
+
+What an operator is
+An operator is a pure function that takes an Observable and returns a new Observable.
+
+Core operator categories (with examples)
+
+🔁 Transformation:
+
+map:Transforms each value.
+
+Example:
+
+of(1, 2, 3).pipe(
+  map(x => x * 2)
+)
+
+// → 2, 4, 6
+
+
+switchMap: Maps to a new observable and cancels the previous one.
+
+Example:
+fromEvent(input, 'input').pipe(
+  switchMap(() => http.get('/api'))
+)
+
+
+mergeMap: Maps to inner observables in parallel.
+
+Example:
+of(1, 2).pipe(
+  mergeMap(id => http.get(`/user/${id}`))
+)
+
+
+concatMap : Maps to inner observables one at a time (ordered).
+
+Example:
+of(1, 2).pipe(
+  concatMap(id => http.get(`/user/${id}`))
+)
+
+
+scan: Accumulates values over time.
+
+Example:
+
+of(1, 2, 3).pipe(
+  scan((sum, x) => sum + x, 0)
+)
+// → 1, 3, 6
+
+
+🚦 Filtering operators
+
+filter: Allows values that match a condition.
+
+Example:
+of(1, 2, 3).pipe(
+  filter(x => x > 1)
+)
+// → 2, 3
+
+
+take: Takes the first N values.
+
+Example:
+interval(1000).pipe(
+  take(3)
+)
+// → 0, 1, 2
+
+
+
+takeUntil: Stops when another observable emits.
+
+Example:
+interval(1000).pipe(
+  takeUntil(fromEvent(button, 'click'))
+)
+
+
+debounceTime: Waits for silence.
+
+Example:
+fromEvent(input, 'input').pipe(
+  debounceTime(300)
+)
+
+
+
+distinctUntilChanged:Ignores consecutive duplicates.
+
+Example:
+of(1, 1, 2, 2, 3).pipe(
+  distinctUntilChanged()
+)
+
+// → 1, 2, 3
+
+
+
+
+🔗 Combination operators
+
+combineLatest : Emits when any source emits (after all emit once).
+
+Example:
+	combineLatest([a$, b$])
+
+
+withLatestFrom : Combines with the latest value from another stream.
+
+Example:
+click$.pipe(
+  withLatestFrom(user$)
+)
+
+
+forkJoin: Waits for all observables to complete, then emits once.
+
+Example:
+forkJoin({
+  users: users$,
+  posts: posts$
+})
+
+
+zip: Pairs values by index.
+Example:
+zip(of(1, 2), of('a', 'b'))
+// → [1, 'a'], [2, 'b']
+
+
+merge: Emits from all sources as they emit.
+Example:
+merge(a$, b$)
+
+
+
+⏱ Time-based operators
+
+delay: Delays emissions.
+
+Example:
+of('hello').pipe(
+  delay(1000)
+)
+
+
+throttleTime: Limits how often values emit.
+
+Example:
+fromEvent(button, 'click').pipe(
+  throttleTime(1000)
+)
+
+
+interval: Emits numbers on a timer.
+
+Example:
+interval(1000)
+// → 0, 1, 2, ...
+
+
+
+timer: Starts after a delay (or delay + interval).
+Example:
+timer(2000)
+
+
+🛑 Error handling
+
+catchError: Handles errors and recovers.
+
+Example:
+http.get('/api').pipe(
+  catchError(() => of('fallback'))
+)
+
+
+retry:Retries on error.
+
+Example:
+http.get('/api').pipe(
+  retry(3)
+)
+
+
+finalize: Runs on complete or error.
+
+Example:
+source$.pipe(
+  finalize(() => console.log('done'))
+)
+
+
+👀 Utility / Debugging
+
+tap: Side effects (logging, debugging).
+
+Example:
+of(1, 2).pipe(
+  tap(x => console.log(x))
+)
+
+
+startWith: Emits an initial value.
+
+Example:
+of(2, 3).pipe(
+  startWith(1)
+)
+
+
+
+shareReplay: Shares and caches the latest value.
+
+Example:
+http.get('/api').pipe(
+  shareReplay(1)
+)
