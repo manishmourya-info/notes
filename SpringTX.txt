@@ -1,0 +1,267 @@
+🌱 Spring Transaction Management – In Detail
+Spring transaction management is part of the VMware Spring Framework and provides a declarative and programmatic way to manage database transactions.
+
+
+🔹 1️ What is a Transaction?
+A transaction is a unit of work that follows ACID:
+	Atomicity
+	Consistency
+	Isolation
+	Durability
+	
+	
+🔹 2️ Types of Transaction Management in Spring
+
+✅ Declarative (Most Used)
+@Transactional
+
+
+✅ Programmatic
+TransactionTemplate
+
+
+🔥 3️. How @Transactional Works Internally
+Step-by-step internal flow:
+	Spring creates a proxy around your service class.
+	Proxy intercepts the method call.
+	It checks:
+		Is @Transactional present?
+		It gets a transaction from:
+		PlatformTransactionManager
+		Opens transaction
+		Executes your method
+		Based on result:
+			✅ Success → COMMIT
+			❌ Exception → ROLLBACK
+			
+			
+🔹 4️. Key Classes Involved
+	Transaction Manager
+		Interface:
+			PlatformTransactionManager
+
+	Common implementations:
+		DataSourceTransactionManager → JDBC
+		JpaTransactionManager → JPA/Hibernate
+		HibernateTransactionManager
+		
+		
+🔹 5️. Transaction Propagation (VERY IMPORTANT)
+
+
+		✅ REQUIRED (default)
+			Join existing
+			OR create 	new	
+			
+		✅ REQUIRES_NEW
+			Always create a new transaction
+			Suspends existing one
+			
+		✅ SUPPORTS
+			Runs with or without transaction
+			
+		✅ NOT_SUPPORTED
+			Runs without transaction
+			
+		✅ MANDATORY
+			Must run inside existing transaction
+			Else → exception
+			
+		✅ NEVER
+			Fails if transaction exists
+			
+		✅ NESTED
+			Uses savepoints
+			Partial rollback possible
+			
+			
+🔹 6️. Isolation Levels
+
+Defines how data is visible to other transactions.
+
+Spring uses DB isolation levels.
+
+| Level            | Problem Prevented   |
+| ---------------- | ------------------- |
+| READ_UNCOMMITTED | nothing             |
+| READ_COMMITTED   | dirty read          |
+| REPEATABLE_READ  | non-repeatable read |
+| SERIALIZABLE     | phantom read        |
+
+
+🔥 7️. Rollback Rules
+	By default:
+		
+		Rollback happens only for:
+		
+		✅ RuntimeException
+		❌ Checked Exception → NO rollback
+
+	To change:
+		@Transactional(rollbackFor = Exception.class)
+
+
+🔥 8️. Common Pitfalls (Very Important for Experienced)
+	  
+		❌ 1. Self-invocation problem	// Transaction will NOT work because proxy is bypassed.
+		❌ 2. Private methods		// @Transactional works only on: ✔ public methods
+		❌ 3. Wrong exception handling // If you catch exception and don’t rethrow → transaction will COMMIT.
+		❌ 4. Not applied on interface (proxy issue in JDK proxy)
+		
+		
+🔹 9️. Read-Only Transactions
+		@Transactional(readOnly = true)
+
+		Benefits:
+			Hibernate skip dirty checking
+			Performance optimization
+			
+1️. REQUIRED (Default)
+	📌 Behavior
+
+	If transaction exists → join it
+
+	If not → create new
+
+	✅ Real Example: Order + Payment
+			
+		@Service
+		public class OrderService {
+
+			@Transactional
+			public void placeOrder() {
+				saveOrder();      // same transaction
+				paymentService.pay();  // joins same transaction
+			}
+		}
+
+	If pay() fails → whole transaction rolls back.
+		✔ Most commonly used
+		✔ Default propagation
+
+
+2️. REQUIRES_NEW
+	📌 Behavior
+	Always create new transaction
+	Suspend existing transaction
+
+	✅ Real Example: Audit Logging
+	@Transactional
+	public void placeOrder() {
+		saveOrder();
+		auditService.saveAudit();  // REQUIRES_NEW
+	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveAudit() {
+		// audit entry
+	}
+
+	If saveOrder() fails → audit still commits.
+	✔ Used for logging, notifications
+	✔ Independent commit
+	
+	
+3️. SUPPORTS
+
+    📌 Behavior
+	Join transaction if exists
+	Else run without transaction
+
+	✅ Example: Read-only fetch
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public List<Order> getOrders() {
+		return orderRepo.findAll();
+	}
+	
+	✔ Safe for read operations
+	✔ No transaction overhead if not needed
+	
+	
+4️. NOT_SUPPORTED
+    📌 Behavior
+	Always run without transaction
+	Suspend existing one
+
+	✅ Example: External API Call
+	@Transactional
+	public void processOrder() {
+		saveOrder();
+		notificationService.callExternalAPI(); // NOT_SUPPORTED
+	}
+	
+	External API shouldn't be part of DB transaction.
+
+	✔ Used for:
+		REST calls
+		File operations
+
+
+5️. MANDATORY
+    📌 Behavior
+	Must run inside existing transaction
+	Else throws exception
+	
+	✅ Example: Critical DB operation
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void updateBalance() {
+		// must be part of larger transaction
+	}
+	
+	If called without transaction → Exception.
+	✔ Used when method must not run independently
+	
+	
+6️. NEVER
+   📌 Behavior
+	Must NOT run inside transaction
+	Throws exception if transaction exists
+
+	✅ Example: Performance-sensitive reporting
+	@Transactional(propagation = Propagation.NEVER)
+	public void generateReport() {
+		// heavy read logic
+	}
+	
+	If called inside transaction → exception.
+	
+7️. NESTED
+   📌 Behavior
+	Uses savepoints
+	Partial rollback possible
+
+	⚠ Works only with:
+	DataSourceTransactionManager
+	JDBC
+
+	✅ Example: Bulk Import
+	@Transactional
+	public void importData() {
+
+		for (User user : users) {
+			try {
+				userService.save(user); // NESTED
+			} catch (Exception e) {
+				// rollback only this user
+			}
+		}
+	}
+	
+	@Transactional(propagation = Propagation.NESTED)
+	public void save(User user) {
+		userRepo.save(user);
+	}
+
+	If one user fails → rollback only that user
+	Outer transaction continues.
+	
+🔥 Visual Understanding
+| Propagation   | Existing TX?     | New TX?     | Suspend? |
+| ------------- | ---------------- | ----------- | -------- |
+| REQUIRED      | Join             | Yes if none | No       |
+| REQUIRES_NEW  | No join          | Always      | Yes      |
+| SUPPORTS      | Join             | No          | No       |
+| NOT_SUPPORTED | No               | No          | Yes      |
+| MANDATORY     | Must exist       | No          | No       |
+| NEVER         | Must not exist   | No          | No       |
+| NESTED        | Join + Savepoint | No          | No       |

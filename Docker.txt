@@ -1,0 +1,132 @@
+1️. Check Docker Version	//Shows the installed Docker version.
+	docker --version
+	
+2. Check Docker System Info	//	Displays detailed information about the Docker installation.
+	docker info
+	
+3. Pull an Image from Docker Hub
+	docker pull <image_name>
+	
+4. List Docker Images	//Shows all images stored locally.
+	docker images
+	
+5. Run a Container	
+	docker run <image_name>
+	
+	//Run container in detached mode:
+	docker run -d nginx
+	
+6. List Running Containers
+	docker ps
+	
+7. List all containers (including stopped ones):
+	docker ps -a
+	
+8. Stop a Container
+	docker stop <container_id>
+	
+9. Start a Container
+	docker start <container_id>
+	
+10. Remove a Container
+	 docker rm <container_id>
+	 
+11. Remove an Image
+	docker rmi <image_id>
+	
+12. Execute Command Inside a Container
+	docker exec -it <container_id> /bin/bash
+	
+13. Build an Image from Dockerfile
+	docker build -t myimage .
+	
+14. List Container IDs
+	docker ps -q
+	
+15. Rename a Container
+	docker rename old_container new_container
+	
+16. Restart a Container
+	docker restart <container_id>
+	
+17. Pause a Container
+	docker pause <container_id>
+	
+18. Unpause a Container
+	docker unpause <container_id>
+	
+19. View Container Logs
+	docker logs <container_id>
+	
+20. Live logs:
+	docker logs -f <container_id>
+	
+21. Search Images on Docker Hub
+	docker search <image_name>
+	
+22. Remove All Unused Images
+	docker image prune
+
+23. Remove everything unused
+	docker system prune
+	
+24. Tag an Image
+	docker tag <image_id> username/image_name:tag
+	
+25. Push Image to Docker Hub
+	docker push username/image_name:tag
+	
+26. List Volumes
+	docker volume ls
+
+27. Create Volume
+	docker volume create myvolume
+	
+28. Inspect Volume
+	docker volume inspect myvolume
+	
+29. Remove Volume
+	docker volume rm myvolume
+	
+30. List Networks
+	docker network ls
+	
+31. Create Network
+	docker network create mynetwork
+	
+32. Inspect Network
+	docker network inspect mynetwork
+	
+33. Remove Network
+	docker network rm mynetwork
+	
+34. Show Docker Disk Usage
+	docker system df
+	
+35. Show Real-time Container Stats
+	docker stats
+	
+36. Host → Container
+	docker cp file.txt container_id:/app
+	
+37. Container → Host
+	docker cp container_id:/app/file.txt .
+	
+38. Inspect Container Details
+	docker inspect <container_id>
+	
+39. Show Container Processes
+	docker top <container_id>
+	
+40. Login to Docker Hub
+	docker login
+	
+41. Logout to Docker Hub
+	docker logout
+	
+42. Show image history
+	docker history <image>
+
+43. Stop and remove all containers
+	docker stop $(docker ps -q)
+	docker rm $(docker ps -aq)

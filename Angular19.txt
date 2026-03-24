@@ -1,3 +1,6 @@
+ng serve --port 4201
+
+
 Why Angular UI ?
 
 Angular is chosen for UI development because it provides a complete, scalable, and secure framework with strong typing, built-in tooling, and high performance—making it ideal for enterprise-grade applications.
@@ -1454,9 +1457,854 @@ ng add @angular/ssr
 | SSG (Prerender) | Generated at build time        |
 
 
+Angular content projection?
+In Angular, content projection allows you to pass content from a parent component into a child component’s template. It’s Angular’s version of the Web Component <slot> feature.
 
-What is Material UI?
-What is NGRX?
-What is NGRX effects?
-Can we have multiple store in NGRX?
+It’s commonly used to create reusable UI components like cards, modals, panels, etc.
+
+1️. Basic Content Projection (Single Slot)
+
+You use <ng-content> inside the child component.
+
+✅ Child Component (card.component.ts)
+<div class="card">
+  <ng-content></ng-content>
+</div>
+
+
+✅ Parent Component
+<app-card>
+  <h2>Title</h2>
+  <p>This is projected content.</p>
+</app-card>
+
+
+🔎 What Happens?
+Everything inside <app-card>...</app-card> gets inserted where <ng-content> is placed.
+
+<div class="card">
+  <h2>Title</h2>
+  <p>This is projected content.</p>
+</div>
+
+
+2️. Multiple Slot Projection
+You can project different content into different places using selectors.
+
+✅ Child Component
+<div class="card">
+  <div class="card-header">
+    <ng-content select="[header]"></ng-content>
+  </div>
+
+  <div class="card-body">
+    <ng-content></ng-content>
+  </div>
+
+  <div class="card-footer">
+    <ng-content select="[footer]"></ng-content>
+  </div>
+</div>
+
+
+
+✅ Parent Component
+<app-card>
+  <h2 header>Card Title</h2>
+  <p>Main content goes here.</p>
+  <button footer>Save</button>
+</app-card>
+
+
+
+🔎 How it works
+[header] content goes into header slot
+[footer] content goes into footer slot
+Everything else goes into default <ng-content>
+
+
+5️ Advanced: Conditional Content
+You can check if content is projected using:
+
+@ContentChild('header') headerContent!: ElementRef;
+
+
+More Questions to prepare
+
+How can you define a selector that only works for a screen for more than 700px
+@media (min-width: 700px) {
+  .my-class {
+    background-color: blue;
+  }
+}
+
+Difference between let and var
+1️. Scope
+🔹 var → Function scoped
+
+It is available throughout the entire function where it is declared.
+function test() {
+  if (true) {
+    var x = 10;
+  }
+  console.log(x); // ✅ 10 (still accessible)
+}
+
+🔹 let → Block scoped
+It is only available inside the block { } where it is declared.
+
+function test() {
+  if (true) {
+    let x = 10;
+  }
+  console.log(x); // ❌ Error (x not defined)
+}
+
+
+
+How could you add an element to the end and beginning of the array? 
+
+✅ Add to the end → push()
+
+let arr = [1, 2, 3];
+
+arr.push(4);
+
+console.log(arr); // [1, 2, 3, 4]
+
+✅ Add to the beginning → unshift()
+let arr = [1, 2, 3];
+
+arr.unshift(0);
+
+console.log(arr); // [0, 1, 2, 3]
+
+
+How to validate a type of a variable in js?
+
+✅ 1️ Using typeof (Most Common)
+let value = 42;
+
+if (typeof value === "number") {
+  console.log("It's a number");
+}
+
+Works well for:
+
+"string"
+
+"number"
+
+"boolean"
+
+"undefined"
+
+"bigint"
+
+"symbol"
+
+"function"
+
+Few examples of typeof in the Typescript?
+
+function printValue(value: string | number) {
+  if (typeof value === "string") {
+    console.log(value.toUpperCase()); // value is string here
+  } else {
+    console.log(value.toFixed(2)); // value is number here
+  }
+}
+
+
+How to define a parameter as an Option?
+
+✅ 1️. Optional Parameter (Most Common Way)
+function greet(name?: string) {
+  console.log("Hello", name);
+}
+
+Now you can call:
+greet();        // ✅ OK
+greet("John");  // ✅ OK
+
+⚠️ Optional parameters must come after required ones:
+function test(id: number, name?: string) {} // ✅
+
+
+✅ 2️. Optional with Default Value
+Instead of ?, you can give a default value:
+function greet(name: string = "Guest") {
+  console.log("Hello", name);
+}
+
+
+How to define the constant inside of a class?
+
+class AppConfig {
+  static readonly API_URL = "https://api.example.com";
+}
+
+
+Few examples of main building blocks in angular?
+1️. Components (Core Building Block)
+2️. Modules
+3. Templates
+4. Directives
+5. Services
+6️. Dependency Injection (DI)
+7. Routing
+
+
+Diff between @Input and @Output and Where to use it?
+✅ @Input() — Parent ➝ Child
+
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-child',
+  template: `<p>{{ name }}</p>`
+})
+export class ChildComponent {
+  @Input() name!: string;
+}
+
+📌 Parent Component
+<app-child [name]="'John'"></app-child>
+
+
+✅ @Output() — Child ➝ Parent
+import { Component, Output, EventEmitter } from '@angular/core';
+
+@Component({
+  selector: 'app-child',
+  template: `<button (click)="notify()">Click</button>`
+})
+export class ChildComponent {
+  @Output() clicked = new EventEmitter<string>();
+
+  notify() {
+    this.clicked.emit('Hello Parent');
+  }
+}
+
+<app-child (clicked)="handleClick($event)"></app-child>
+
+
+Promises Vs Observables— Single/Multiple value, Eager/Lazy Loading, No Cancellation/Cancellation
+| Feature         | Promise                   | Observable                         |
+| --------------- | ------------------------- | ---------------------------------- |
+| Emits values    | Single value              | Multiple values                    |
+| Lazy or Eager   | Eager                     | Lazy                               |
+| Cancelable      | ❌ No                      | ✅ Yes (unsubscribe)                |
+| Operators       | Limited (`then`, `catch`) | Powerful RxJS operators            |
+| Async handling  | One-time async result     | Stream of data over time           |
+| Used in Angular | Rarely directly           | Widely (HttpClient, Forms, Router) |
+
+
+✅ Cold vs Hot Observables
+
+🧊 Cold Observable
+A Cold Observable creates a new execution for each subscriber.
+
+👉 Each subscriber gets its own independent data stream.
+
+import { Observable } from 'rxjs';
+
+const cold$ = new Observable(observer => {
+  console.log('Executed');
+  observer.next(Math.random());
+});
+
+cold$.subscribe(x => console.log('Sub1:', x));
+cold$.subscribe(x => console.log('Sub2:', x));
+
+
+In Angular :
+	HttpClient returns cold observables.	
+		this.http.get('/api/users')
+	
+	Each subscribe() makes a new HTTP request.
+
+
+🔥 Hot Observable
+A Hot Observable shares the same execution among all subscribers.
+👉 Subscribers share the same data source.
+
+Example using Subject:
+import { Subject } from 'rxjs';
+
+const hot$ = new Subject<number>();
+
+hot$.subscribe(x => console.log('Sub1:', x));
+hot$.subscribe(x => console.log('Sub2:', x));
+
+hot$.next(Math.random());
+
+🎯 Real-Life Analogy
+| Cold                                   | Hot                 |
+| -------------------------------------- | ------------------- |
+| Netflix (each user streams separately) | Live TV broadcast   |
+| New HTTP request per subscriber        | Shared event stream |
+| Private data execution                 | Shared data source  |
+
+
+🔄 Convert Cold → Hot
+import { share } from 'rxjs/operators';
+
+const shared$ = this.http.get('/api/users').pipe(
+  share()
+);
+
+
+Whats @ViewChild
+@ViewChild is an Angular decorator used to access a child component, directive, or DOM element from the parent component class.
+
+✅ Basic Syntax
+@ViewChild(ChildComponent) child!: ChildComponent;
+
+
+1️. Accessing a Child Component
+📌 Child Component
+@Component({
+  selector: 'app-child',
+  template: `<p>Child Works</p>`
+})
+export class ChildComponent {
+  sayHello() {
+    console.log('Hello from child');
+  }
+}
+
+
+📌 Parent Component
+@ViewChild(ChildComponent) child!: ChildComponent;
+
+ngAfterViewInit() {
+  this.child.sayHello();
+}
+
+
+2️. Accessing a DOM Element
+<input #myInput type="text">
+
+@ViewChild('myInput') input!: ElementRef;
+
+ngAfterViewInit() {
+  this.input.nativeElement.focus();
+}
+
+
+🚀 When to Use @ViewChild
+Use it when:
+	You need to call a child component method
+	You need direct DOM access
+	You need to read values from template reference variables
+	Working with third-party libraries
+
+
+@ViewChild V/s @ViewChildren — Single/Multi Ref, static-dynamic querying/dynamic querying and exact type which is defined/lterable-Query-List-eg forEach
+
+Both are used to access elements/components inside a component’s template, but they differ in how many elements they return.
+
+1️.@ViewChild
+👉 Used to access a single element or component.
+<app-child></app-child>
+
+@ViewChild(ChildComponent) child!: ChildComponent;
+
+ngAfterViewInit() {
+  this.child.sayHello();
+}
+
+
+✔ Returns one instance
+✔ Type is the component itself (e.g., ChildComponent)
+✔ Used when you expect only one match
+
+
+2. @ViewChildren
+👉 Used to access multiple elements or components.
+
+
+<app-child *ngFor="let item of items"></app-child>
+
+
+@ViewChildren(ChildComponent) children!: QueryList<ChildComponent>;
+
+ngAfterViewInit() {
+  this.children.forEach(child => child.sayHello());
+}
+✔ Returns a QueryList
+✔ Can contain multiple instances
+✔ Used when multiple matches exist
+
+
+🔎 What is QueryList?
+
+It’s a special Angular collection that:
+
+Updates automatically when the view changes
+
+Has methods like .forEach(), .map()
+
+Can be observed using .changes
+
+Exam:
+
+this.children.changes.subscribe(() => {
+  console.log('Children updated');
+});
+
+
+| Feature     | `@ViewChild`          | `@ViewChildren`              |
+| ----------- | --------------------- | ---------------------------- |
+| Returns     | Single instance       | QueryList                    |
+| Used for    | One element/component | Multiple elements/components |
+| Common case | One child             | `*ngFor` list                |
+| Type        | Component             | QueryList<Component>         |
+
+
+
+
+What is Host Listener: used to listen for and respond to DOM events on the host element of a directive or component
+@HostListener is an Angular decorator used to listen to DOM events on the host element of a directive or component and respond to them.
+
+@HostListener('eventName', ['eventArgument'])
+methodName(event: Event) {
+  // handle event
+}
+
+
+✅ Example 1: Listen to Click on Component
+import { Component, HostListener } from '@angular/core';
+
+@Component({
+  selector: 'app-button',
+  template: `<button>Click me</button>`
+})
+export class ButtonComponent {
+
+  @HostListener('click')
+  onClick() {
+    console.log('Button clicked');
+  }
+
+}
+
+
+✔ Listens to click on the component’s host element
+✔ No need to write (click) in template
+
+
+✅ Example 2: Directive Example (Most Common Use)
+import { Directive, HostListener, ElementRef } from '@angular/core';
+
+@Directive({
+  selector: '[appHighlight]'
+})
+export class HighlightDirective {
+
+  constructor(private el: ElementRef) {}
+
+  @HostListener('mouseenter')
+  onMouseEnter() {
+    this.el.nativeElement.style.backgroundColor = 'yellow';
+  }
+
+  @HostListener('mouseleave')
+  onMouseLeave() {
+    this.el.nativeElement.style.backgroundColor = '';
+  }
+}
+
+
+<p appHighlight>Hover over me</p>
+
+
+
+✅ Example 3: Listening to Window Events
+@HostListener('window:resize', ['$event'])
+onResize(event: Event) {
+  console.log('Window resized');
+}
+
+
+Other options:
+	window:scroll
+	document:click
+	document:keydown
+
+🚀 When to Use @HostListener
+
+Use it when:
+	Creating custom directives
+	Handling host-level events
+	Listening to global events
+	Avoiding template event bindings
+
+
+what is @HostBinding?
+@HostBinding is an Angular decorator used to bind a property of the host element to a property in your component or directive class.
+
+👉 It lets you dynamically update:
+	CSS classes
+	Styles
+	Attributes
+	Properties
+	of the host element.
+
+
+🔹 Basic Syntax
+@HostBinding('propertyName') property!: type;
+
+
+✅ Example 1: Bind a CSS Class
+import { Directive, HostBinding } from '@angular/core';
+
+@Directive({
+  selector: '[appActive]'
+})
+export class ActiveDirective {
+
+  @HostBinding('class.active')
+  isActive = true;
+
+}
+
+<p appActive>Active text</p>
+
+
+🔥 Combined with @HostListener
+
+@Directive({
+  selector: '[appHover]'
+})
+export class HoverDirective {
+
+  @HostBinding('style.backgroundColor') bg = '';
+
+  @HostListener('mouseenter')
+  onEnter() {
+    this.bg = 'yellow';
+  }
+
+  @HostListener('mouseleave')
+  onLeave() {
+    this.bg = '';
+  }
+}
+
+
+🔎 Difference Between @HostBinding and @HostListener
+| Feature   | @HostBinding                | @HostListener              |
+| --------- | --------------------------- | -------------------------- |
+| Purpose   | Bind value to host property | Listen to host events      |
+| Used for  | class, style, attribute     | click, mouseenter, keydown |
+| Direction | Class → DOM                 | DOM → Class                |
+
+
+Subject Vs BehaviouralSubject
+Both are types of multicast Observables in RxJS, but they behave differently.
+
+1️. Subject
+
+A Subject:
+	Has no initial value
+	Does NOT store the last emitted value
+	Subscribers only receive values emitted after they subscribe
+
+
+Example:
+import { Subject } from 'rxjs';
+
+const subject = new Subject<number>();
+
+subject.next(1);
+
+subject.subscribe(value => console.log('Sub1:', value));
+
+subject.next(2);
+
+Output:
+Sub1: 2
+
+
+✔ Subscriber did NOT receive 1
+✔ Only receives values emitted after subscription
+
+
+2.BehaviorSubject
+
+BehaviorSubject:
+	Requires an initial value
+	Stores the latest emitted value
+	Immediately emits the current value to new subscribers
+
+Example:
+
+import { BehaviorSubject } from 'rxjs';
+
+const subject = new BehaviorSubject<number>(0);
+
+subject.next(1);
+
+subject.subscribe(value => console.log('Sub1:', value));
+
+Output:
+Sub1: 1
+
+✔ Subscriber immediately receives latest value
+
+Eager V/s Lazy loading
+
+🔵 1️. Eager Loading
+👉 Modules are loaded at application startup.
+	All modules are bundled together.
+	Loaded immediately when the app starts.
+	Increases initial bundle size.
+
+@NgModule({
+  imports: [
+    BrowserModule,
+    UsersModule,  // Eagerly loaded
+    AdminModule
+  ]
+})
+export class AppModule {}
+
+
+🟢 2️. Lazy Loading
+👉 Modules are loaded only when needed (on route navigation).
+	Reduces initial bundle size.
+	Improves app startup performance.
+
+Example (Routing):
+const routes: Routes = [
+  {
+    path: 'admin',
+    loadChildren: () =>
+      import('./admin/admin.module').then(m => m.AdminModule)
+  }
+];
+
+
+Lazy loading with standalone components:
+{
+  path: 'dashboard',
+  loadComponent: () =>
+    import('./dashboard.component')
+      .then(c => c.DashboardComponent)
+}
+
+
+ JS synchronous or async? 
+ JavaScript is single-threaded and synchronous by default, but it supports asynchronous operations using the Event Loop, Call Stack, and Task Queues. Async tasks like Promises and setTimeout are handled outside the main thread and executed when the call stack is free.
+ 
+ What is its internal implementation?
+	
+	JavaScript is single-threaded, but it handles asynchronous behavior using the Event Loop architecture.
+	
+	Here’s how it works internally 👇
+	 
+	 🔹 1️. Call Stack
+		Executes synchronous code
+		Follows LIFO (Last In First Out)
+		Only one task runs at a time
+	 
+	 Example:
+	 function a() {
+		  b();
+		}
+
+		function b() {
+		  console.log("Hello");
+		}
+
+		a();
+
+	  Execution:
+		a() pushed to stack
+		b() pushed
+		console.log() runs
+		Stack clears
+
+	2. Web APIs (Browser)
+	Async operations like:
+	setTimeout
+	fetch
+	DOM events
+	Are handled outside the call stack by the browser.
+	
+
+🔹 3. Task Queues
+		
+		There are two main queues:
+		🟢 Microtask Queue (Higher Priority)
+			Promises (then, catch, finally)
+			queueMicrotask
+			
+		🔵 Macrotask Queue (Callback Queue)
+			setTimeout
+			setInterval
+			DOM events
+			
+	
+  4. Event Loop
+	The Event Loop constantly checks:
+	“Is the call stack empty?”
+	
+	If yes:
+		First executes all Microtasks
+		Then executes one Macrotask
+		Repeats forever
+	
+
+  🔥 Execution Example:
+  
+	console.log("Start");
+	setTimeout(() => console.log("Timeout"), 0);
+	Promise.resolve().then(() => console.log("Promise"));
+	console.log("End");
+
+
+  Output:
+    Start
+	End
+    Promise
+    Timeout
+	
+	🧠 Architecture Summary
+	JavaScript runtime consists of:
+		Call Stack
+		Heap (memory allocation)
+		Web APIs
+		Microtask Queue
+		Macrotask Queue
+		Event Loop
+	
+	
+ Anonymous functions.
+ An anonymous function is a function without a name.
+	It is usually:
+		Assigned to a variable
+		Passed as a callback
+		Used immediately (IIFE)
+		
+  1️. Anonymous Function Assigned to a Variable
+	 const greet = function() {
+	  console.log("Hello");
+	};
+
+	greet(); // Calling it
+
+  2. Anonymous Function as Callback	
+	  setTimeout(function() {
+	  console.log("Executed after 1 second");
+	}, 1000);
+
+  3️. Arrow Function (Modern Anonymous Function)
+
+    const add = (a, b) => {
+	  return a + b;
+	};
+
+	console.log(add(2, 3));
+
+  Anonymous function that runs immediately:
+  (function() {
+	console.log("Runs immediately");
+  })();
+
+ 
+ Calling Nested function? 
+ A nested function is a function defined inside another function.
+ 
+ 1️. Basic Example
+	 function outer() {
+	  function inner() {
+		console.log("Inner function called");
+	  }
+
+	  inner(); // calling nested function
+	}
+
+	outer();
+
+	✔ Output:
+	Inner function called
+
+
+ 
+Global Context in JS?
+🔹 What Happens in Global Context?
+	When JS runs, it creates:
+	Global Object
+	this keyword
+	Memory allocation (Hoisting)
+
+1️. Global Object
+	
+	Depends on environment:
+	Browser → window
+	
+	Example (browser):
+	var x = 10;
+	console.log(window.x); // 10
+
+2️. this in Global Context
+console.log(this === window); // true
+
+
+3.Global Variables
+	Declared outside any function:
+	let a = 5;
+	var b = 10;
+	
+		var → becomes property of global object
+		let & const → do NOT attach to global object
+		
+	console.log(window.b); // 10
+	console.log(window.a); // undefined
+
+🔥 Execution Context Phases
+	When Global Context is created, it has 2 phases:
+
+	1️. Creation Phase
+
+		Memory allocated
+
+		Variables hoisted
+
+		Functions stored
+
+	2️. Execution Phase
+		Code runs line by line	
+
+
+	🔎 Example
+	console.log(a); // undefined
+	var a = 5;
+
+	During creation:
+		a is hoisted → initialized as undefined
+
+
+HttpClientGET and POST Security aspects? 
+	this.http.get('/api/users?id=10');
+	this.http.post('/api/users', { name: 'John' });
+
+this.http.get('/api/users', {
+  headers: {
+    Authorization: `Bearer ${token}`
+  }
+});
+
+
+
+Can we send User ID and password through get, Possible problems
+this.http.post('/login', {
+  username: 'admin',
+  password: '1234'
+});
+
 

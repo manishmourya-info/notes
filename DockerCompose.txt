@@ -1,0 +1,70 @@
+1. Check Docker Compose Version	//Shows the installed version.
+	docker compose version
+	
+2. Start Services
+	docker compose up
+	
+3. Run in background
+	docker compose up -d
+	
+4. Stop Services	
+	docker compose stop		//Stops running containers without removing them.
+	
+5. Stop and Remove Containers
+	docker compose down
+	
+	Stops and removes:
+		containers
+		networks
+		volumes (optional)
+	
+6. Remove volumes too
+	docker compose down -v
+	
+7. List Running Services
+	docker compose ps		//Shows running containers in the project.
+	
+8. Build Services
+	docker compose build
+	
+9. Rebuild without cache
+	docker compose build --no-cache
+	
+10. Start Services
+	docker compose start	//Starts previously stopped containers.
+	
+11. Stop Containers
+	docker compose stop
+	
+12. Restart Containers
+	docker compose restart		
+	
+13. Restart a specific service 
+	docker compose restart web
+	
+14. Show Logs
+	docker compose logs
+	
+15. Follow logs in real time
+	docker compose logs -f
+	
+16. Logs for a specific service:
+	docker compose logs web
+	
+17. Run Command Inside Container
+	docker compose exec web bash	//Runs a shell inside the web service container.
+	
+18. Run Temporary Container
+	docker compose run web python app.py	//Useful for running scripts.
+	
+19. Remove Stopped Containers
+	docker compose rm
+	
+20. Force remove
+	docker compose rm -f
+	
+21. Validate Compose File
+	docker compose config
+	
+22. Show Images Used
+	docker compose images

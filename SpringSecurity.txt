@@ -1,0 +1,152 @@
+Spring security is implemented using a chain of servlet filters. Every incoming HTTP request passes through this Security Filter Chain before reaching your controller.
+
+1. High-Level Flow
+
+	When a request comes to a Spring Boot application:
+
+	Client Request
+		  ↓
+	Servlet Container (Tomcat)
+		  ↓
+	DelegatingFilterProxy
+		  ↓
+	FilterChainProxy
+		  ↓
+	Spring Security Filters
+		  ↓
+	Controller
+
+	Spring Security intercepts the request before it reaches your controller.
+
+
+2. DelegatingFilterProxy	//Bridge between Servlet container and Spring Application Context
+	
+	It delegates the request to: springSecurityFilterChain
+	
+
+3️. FilterChainProxy: FilterChainProxy is the core component that manages all security filters.
+	
+	FilterChainProxy is the core component that manages all security filters.
+	It contains multiple SecurityFilterChain objects.
+	
+	Example:
+			FilterChainProxy
+					   ├── SecurityFilterChain 1 (/api/**)
+					   ├── SecurityFilterChain 2 (/admin/**)
+					   └── SecurityFilterChain 3 (/**)
+					   
+					   
+4️. Important Filters in the Chain
+		Typical filter order:
+			1. SecurityContextPersistenceFilter
+			2. UsernamePasswordAuthenticationFilter
+			3. BasicAuthenticationFilter
+			4. JwtAuthenticationFilter (custom)
+			5. AnonymousAuthenticationFilter
+			6. ExceptionTranslationFilter
+			7. FilterSecurityInterceptor
+
+		
+5. SecurityContextPersistenceFilter	//Loads and stores SecurityContext
+		SecurityContextHolder
+			This contains:
+				Authentication
+				Principal
+				Authorities
+
+		Flow:
+			Request start → load context
+			Request end → save context
+			
+			
+6. UsernamePasswordAuthenticationFilter	//Handles login requests.
+
+	Handles login requests.
+	
+	Example endpoint:
+		POST /login
+		
+	Flow:
+		1. Extract username & password
+		2. Create Authentication object
+		3. Call AuthenticationManager
+		
+		
+7. AuthenticationManager	//Delegates authentication to AuthenticationProvider.
+	
+	AuthenticationManager
+       ↓
+    AuthenticationProvider
+       ↓
+    UserDetailsService
+	
+8. AuthenticationProvider	//load users from database
+
+		Typical implementation:
+			DaoAuthenticationProvider
+			
+		Steps:
+			1. Load user from database
+			2. Compare password using PasswordEncoder
+			3. If valid → create authenticated token
+			
+		User loading uses:
+				UserDetailsService
+				
+9.  SecurityContextHolder
+		If authentication succeeds:
+				SecurityContextHolder.getContext().setAuthentication(auth)
+		
+		Now the user becomes authenticated for the request.
+		
+10. FilterSecurityInterceptor	//This is the final authorization filter.
+
+	It checks rules like:
+		hasRole("ADMIN")
+		hasAuthority("READ_PRIVILEGE")
+		
+		Configured in:
+			http.authorizeHttpRequests()
+			
+		Example:
+			.requestMatchers("/admin/**").hasRole("ADMIN")
+			
+			If access is denied:
+			AccessDeniedException
+		
+11. ExceptionTranslationFilter
+		Handles security exceptions.
+		
+		Examples
+			| Exception               | Result           |
+			| ----------------------- | ---------------- |
+			| AuthenticationException | 401 Unauthorized |
+			| AccessDeniedException   | 403 Forbidden    |
+
+
+12. Complete Request Flow
+	1 Request enters Spring Boot
+	2 DelegatingFilterProxy intercepts
+	3 FilterChainProxy selects SecurityFilterChain
+	4 SecurityContextPersistenceFilter loads context
+	5 Authentication filters run
+	6 AuthenticationManager validates user
+	7 SecurityContextHolder updated
+	8 FilterSecurityInterceptor checks authorization
+	9 Controller executed
+	10 Response returned	
+
+
+13. JWT Flow Example
+			When using JWT authentication:
+				Client → Request with JWT
+						↓
+				JwtAuthenticationFilter
+						↓
+				Validate token
+						↓
+				Set Authentication in SecurityContextHolder
+						↓
+				Authorization filters run
+						↓
+				Controller

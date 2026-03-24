@@ -558,3 +558,22 @@ Example:
 http.get('/api').pipe(
   shareReplay(1)
 )
+
+
+| Operator     | When to use                                   |
+| ------------ | --------------------------------------------- |
+| `mergeMap`   | Run multiple inner observables simultaneously |
+| `switchMap`  | Cancel previous request when new one comes    |
+| `concatMap`  | Run one at a time, in order                   |
+| `exhaustMap` | Ignore new ones until current completes       |
+
+
+🧾 Summary Table: RxJS “Map Types”
+| Operator     | Returns    | Behavior          | Use Case                                        |
+| ------------ | ---------- | ----------------- | ----------------------------------------------- |
+| `map`        | value      | 1:1, sync         | Transform values                                |
+| `mapTo`      | constant   | 1:1, sync         | Map to fixed value (events)                     |
+| `switchMap`  | Observable | cancels previous  | Latest inner observable (search, live requests) |
+| `mergeMap`   | Observable | concurrent        | Parallel calls/tasks                            |
+| `concatMap`  | Observable | sequential        | Preserve order, queue                           |
+| `exhaustMap` | Observable | ignore while busy | Prevent double clicks/submissions               |

@@ -217,6 +217,41 @@ Selector			Description
 
 
 
+CSS Media Queries
+CSS media queries allow you to apply styles based on the characteristics of a device or the environment displaying the web page.
+
+Syntax:
+@media [not] media-type and (media-feature: value) and (media-feature: value) {
+  /* CSS rules to apply */
+}
+
+Example:
+@media screen and (min-width: 480px) {
+  body {
+    background-color: lightgreen;
+  }
+}
+
+<style>
+body {
+  background-color: pink;
+}
+
+@media screen and (min-width:370px) {
+	body {
+	background-color:green;
+    }
+}
+
+@media screen and (min-width:370px) and (max-width: 768px) {
+	body {
+	background-color:grey;
+    }
+}
+</style>
+
+
+
 
 
 
